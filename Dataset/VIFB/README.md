@@ -31,7 +31,8 @@ Files named `VIFB_labels_*.json` contain LPIFM's pairwise labels:
 
 These labels are released under
 [CC BY-NC-SA 4.0](../../LICENSE_DATA_CC-BY-NC-SA-4.0.txt). The complete label
-pack and split manifests are also included in the companion Zenodo release.
+pack and split manifests are also included in the companion Zenodo release
+([10.5281/zenodo.21823281](https://doi.org/10.5281/zenodo.21823281)).
 
 Return to the [main README](../../README.md) for prediction, ranking, and
 training commands.

@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use LPIFM, please cite the paper below (update DOI/year when published)."
+message: "If you use LPIFM, please cite the paper below."
 title: "LPIFM: Learned Perceptual Image Fusion Measure"
 authors:
   - family-names: "Liu"
@@ -13,6 +13,17 @@ authors:
 type: software
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/HaoranLiu507/LPIFM"
+url: "https://huggingface.co/FengShaner/LPIFM"
+identifiers:
+  - type: doi
+    value: "10.48550/arXiv.2608.01301"
+    description: "arXiv preprint"
+  - type: other
+    value: "arXiv:2608.01301"
+    description: "arXiv identifier"
+  - type: doi
+    value: "10.5281/zenodo.21823281"
+    description: "Zenodo companion archive (weights, labels, configs)"
 version: "0.1.0"
 date-released: "2026-08-06"
 abstract: >-
@@ -35,7 +46,13 @@ preferred-citation:
       given-names: "Peng"
     - family-names: "Zan"
       given-names: "Guibin"
-  title: "Ranking Image Fusion the Way Humans Do: A Learned Pairwise Preference Measure for Infrared–Visible Fusion Assessment"
+  title: "Ranking Image Fusion the Way Humans Do: A Learned Pairwise Preference Measure for Infrared-Visible Fusion Assessment"
   year: 2026
-  journal: "TODO"
-  doi: "TODO_ZENODO_DOI"
+  month: 8
+  doi: "10.48550/arXiv.2608.01301"
+  url: "https://doi.org/10.48550/arXiv.2608.01301"
+  identifiers:
+    - type: other
+      value: "arXiv:2608.01301"
+      description: "arXiv preprint identifier"
+  journal: "arXiv"

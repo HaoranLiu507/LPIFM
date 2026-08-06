@@ -3,7 +3,8 @@
 **Learned Perceptual Image Fusion Measure**
 
 Official implementation of *Ranking Image Fusion the Way Humans Do: A Learned
-Pairwise Preference Measure for Infrared–Visible Fusion Assessment*.
+Pairwise Preference Measure for Infrared-Visible Fusion Assessment*
+([arXiv:2608.01301](https://doi.org/10.48550/arXiv.2608.01301)).
 
 Given an infrared image, a visible image, and two fused candidates, LPIFM
 predicts **A better**, **B better**, or **Tie**. It can then combine these
@@ -28,13 +29,13 @@ classical objective metrics prefer the result rejected by humans.*
 
 | Resource | Contents | Link |
 | --- | --- | --- |
+| Paper | Preprint | [arXiv:2608.01301](https://doi.org/10.48550/arXiv.2608.01301) |
 | GitHub | Source code and examples | This repository |
-| Zenodo | Checkpoints, labels, configs, and objective metrics | Added after DOI minting |
-| Hugging Face | VIFB baseline checkpoint | [FengShaner/LPIFM](https://huggingface.co/FengShaner/LPIFM) |
+| Zenodo | Companion archive (`LPIFM_Zenodo_v1.zip`): weights, labels, configs, objective metrics | [10.5281/zenodo.21823281](https://doi.org/10.5281/zenodo.21823281) |
+| Hugging Face | Individual checkpoint files (convenient for inference) | [FengShaner/LPIFM](https://huggingface.co/FengShaner/LPIFM) |
 
-The Zenodo DOI is left unset until that record is public. After minting, update
-[`scripts/download_assets.py`](scripts/download_assets.py) and the citation
-files.
+[![arXiv](https://img.shields.io/badge/arXiv-2608.01301-b31b1b.svg)](https://doi.org/10.48550/arXiv.2608.01301)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21823281.svg)](https://doi.org/10.5281/zenodo.21823281)
 
 ---
 
@@ -54,15 +55,23 @@ remove the backslashes and enter each command on one line.
 
 ### 2. Download a checkpoint
 
-After the Zenodo or Hugging Face release is public, run:
+Download the VIFB baseline weights from
+[Hugging Face](https://huggingface.co/FengShaner/LPIFM) (recommended for a
+single `.pt` file):
 
 ```bash
-python scripts/download_assets.py
+python scripts/download_assets.py --source hf
+# saves: checkpoints/lpifm_vifb_baseline_v1.pt
 ```
 
-The baseline checkpoint will be saved as
-`checkpoints/lpifm_vifb_baseline_v1.pt`. Before publication, the script exits
-with a clear message because the release URLs are still placeholders.
+Or download the full companion archive from
+[Zenodo](https://doi.org/10.5281/zenodo.21823281) and extract
+`weights/lpifm_vifb_baseline_v1.pt` into `checkpoints/`:
+
+```bash
+python scripts/download_assets.py --source zenodo --include-optional
+# saves: release/LPIFM_Zenodo_v1.zip (~3.4 GB)
+```
 
 ### 3. Add VIFB images
 
@@ -292,12 +301,43 @@ Core modules:
 
 Checkpoints are downloaded separately and are not committed to GitHub.
 
+**Note on checkpoint size.**
+`lpifm_vifb_baseline_v1.pt` is about **2 GB** because it is a full training
+checkpoint. Rough contents:
+
+| Contents | Approx. size |
+| --- | --- |
+| `swa_state_dict` (used by default for inference) | about 0.4 GB |
+| `ema_state_dict` | about 0.4 GB |
+| `model_state_dict` | about 0.4 GB |
+| `optimizer_state_dict` | about 0.8 GB |
+
+If you only want to **run LPIFM** (not resume training or reproduce the full
+training dump), keep `swa_state_dict` plus `config` and discard the rest;
+about 0.4 GB is enough. Official inference already prefers SWA automatically,
+so paper results do not require any extraction.
+
 ## Citation
 
 Please cite the LPIFM paper if you use the code, labels, or checkpoints.
-Machine-readable records are provided in [`CITATION.cff`](CITATION.cff) and
-[`CITATION.bib`](CITATION.bib); publication fields will be completed when the
-paper and Zenodo record are public.
+Machine-readable records are in [`CITATION.cff`](CITATION.cff) and
+[`CITATION.bib`](CITATION.bib).
+
+```bibtex
+@misc{lpifm2026,
+  title         = {Ranking Image Fusion the Way Humans Do: A Learned Pairwise Preference Measure for Infrared-Visible Fusion Assessment},
+  author        = {Liu, Haoran and Liu, Mingzhe and Li, Peng and Zan, Guibin},
+  year          = {2026},
+  eprint        = {2608.01301},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  doi           = {10.48550/arXiv.2608.01301},
+  url           = {https://doi.org/10.48550/arXiv.2608.01301}
+}
+```
+
+Companion data/weights:
+[10.5281/zenodo.21823281](https://doi.org/10.5281/zenodo.21823281).
 
 Please also cite [VIFB](https://github.com/xingchenzhang/VIFB) when using its
 images, and cite [EVAFusion](https://github.com/ALKA-Wind/EVAFusion) when using
