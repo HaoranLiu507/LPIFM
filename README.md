@@ -35,7 +35,7 @@ classical objective metrics prefer the result rejected by humans.*
 | Hugging Face | Individual checkpoint files (convenient for inference) | [FengShaner/LPIFM](https://huggingface.co/FengShaner/LPIFM) |
 
 [![arXiv](https://img.shields.io/badge/arXiv-2608.01301-b31b1b.svg)](https://doi.org/10.48550/arXiv.2608.01301)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21823281.svg)](https://doi.org/10.5281/zenodo.21823281)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21823281-blue.svg)](https://doi.org/10.5281/zenodo.21823281)
 
 ---
 
