@@ -1,0 +1,59 @@
+# LPIFM release inference config (paper decode freeze).
+# Used by: python -m lpifm.rank_pool --config configs/release_inference.yaml
+#
+# Checkpoint (not committed): checkpoints/lpifm_vifb_baseline_v1.pt
+# Download via: python scripts/download_assets.py
+
+dataset:
+  image_size: 384
+  root: Dataset/VIFB
+
+inference:
+  # Ternary decode: d_cal = d / T_cal; >t → A(0), <-t → B(1), else Tie(2)
+  tie_threshold_t: 0.3
+  calibration_temperature_Tcal: 1.0
+  model_variant: auto  # prefer swa → ema → base when loading checkpoint
+
+model:
+  backbone:
+    name: timm
+    params:
+      model_name: convnextv2_base.fcmae_ft_in22k_in1k_384
+    pretrained: false
+    require_pretrained: false
+  conv_project:
+    activation: relu
+    depthwise: false
+    dropout: 0.05
+    hidden_channels: 32
+    in_channels: 6
+    kernel_size: 3
+    num_layers: 3
+    out_channels: 3
+    padding: 1
+    stride: 1
+    use_bn: true
+  heads:
+    default:
+      activation: relu
+      dropout: 0.1
+      hidden_ratio: 1.0
+      num_layers: 3
+      use_bn: false
+  score_head:
+    activation: relu
+    dropout: 0.1
+    final_activation: false
+    hidden_ratio: 1.0
+    num_layers: 3
+    use_bn: false
+  triple_perception:
+    depth: 3
+    dropout: 0.3
+    embed_dim: 1024
+    mlp_ratio: 4.0
+    num_heads: 8
+    num_tokens: null
+
+system:
+  seed: 200

@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use LPIFM, please cite the paper below (update DOI/year when published)."
+title: "LPIFM: Learned Perceptual Image Fusion Measure"
+authors:
+  - family-names: "Liu"
+    given-names: "Haoran"
+  - family-names: "Liu"
+    given-names: "Mingzhe"
+  - family-names: "Li"
+    given-names: "Peng"
+  - family-names: "Zan"
+    given-names: "Guibin"
+type: software
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/HaoranLiu507/LPIFM"
+version: "0.1.0"
+date-released: "2026-08-06"
+abstract: >-
+  LPIFM is a learned pairwise perceptual measure for infrared–visible image
+  fusion. It produces ternary A/B/Tie decisions and supports ternary
+  Bradley–Terry (T-BT) ranking of fusion method pools.
+keywords:
+  - image fusion
+  - perceptual quality
+  - Bradley-Terry
+  - infrared-visible
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Liu"
+      given-names: "Haoran"
+    - family-names: "Liu"
+      given-names: "Mingzhe"
+    - family-names: "Li"
+      given-names: "Peng"
+    - family-names: "Zan"
+      given-names: "Guibin"
+  title: "Ranking Image Fusion the Way Humans Do: A Learned Pairwise Preference Measure for Infrared–Visible Fusion Assessment"
+  year: 2026
+  journal: "TODO"
+  doi: "TODO_ZENODO_DOI"

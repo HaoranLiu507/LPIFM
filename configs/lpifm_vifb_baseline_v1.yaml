@@ -1,0 +1,182 @@
+dataset:
+  augment:
+    affine:
+      degrees: 2.0
+      scale:
+      - 0.98
+      - 1.02
+      shear: 1.0
+      translate_frac: 0.01
+    blur:
+      prob: 0.0
+      sigma:
+      - 0.1
+      - 0.4
+    brightness_contrast:
+      brightness: 0.02
+      contrast: 0.02
+      prob: 0.1
+    enabled: true
+    gray_prob: 0.0
+    hflip_prob: 0.5
+    noise:
+      prob: 0.05
+      std:
+      - 0.0
+      - 0.003
+    random_resized_crop:
+      ratio:
+      - 0.95
+      - 1.05
+      scale:
+      - 0.85
+      - 1.0
+  image_size: 384
+  labels_json: Dataset/VIFB/VIFB_labels_exclude_U2Fusion-Hybrid_MSD-MGFF-FPDE-GTF-NSCT_SR_allowself.json
+  method_ranking:
+  - MGFF
+  - IFCNN
+  - U2Fusion
+  - FPDE
+  - ADF
+  - ResNet
+  - DLF
+  - MSVD
+  - GFF
+  - CNN
+  - YDTR
+  - VSMWLS
+  - SeAFusion
+  - GFCE
+  - SwinFusion
+  - LP_SR
+  - LatLRR
+  - RP_SR
+  - CBF
+  - GTF
+  root: Dataset/VIFB
+  split_seed: 42
+  test_labels_json: Dataset/VIFB/VIFB_labels_all_images_unseen_methods_pairwise.json
+  val_ratio: 0.2
+inference:
+  calibration_temperature_Tcal: 1.0
+  model_variant: auto
+  tie_threshold_t: 0.3
+model:
+  backbone:
+    name: timm
+    params:
+      model_name: convnextv2_base.fcmae_ft_in22k_in1k_384
+    pretrained: true
+    require_pretrained: true
+  conv_project:
+    activation: relu
+    depthwise: false
+    dropout: 0.05
+    hidden_channels: 32
+    in_channels: 6
+    kernel_size: 3
+    num_layers: 3
+    out_channels: 3
+    padding: 1
+    stride: 1
+    use_bn: true
+  heads:
+    default:
+      activation: relu
+      dropout: 0.1
+      hidden_ratio: 1.0
+      num_layers: 3
+      use_bn: false
+  score_head:
+    activation: relu
+    dropout: 0.1
+    final_activation: false
+    hidden_ratio: 1.0
+    num_layers: 3
+    use_bn: false
+  triple_perception:
+    depth: 3
+    dropout: 0.3
+    embed_dim: 1024
+    mlp_ratio: 4.0
+    num_heads: 8
+    num_tokens: null
+output:
+  best_checkpoint_strategy: single
+  directory: outputs/lpifm_vifb_baseline_v1
+  use_timestamp: false
+system:
+  seed: 200
+training:
+  auto_class_weights: false
+  backbone_lr_factor: 0.5
+  batch_size: 4
+  class_weights:
+  - 1.0
+  - 1.0
+  - 1.0
+  early_stopping:
+    enabled: false
+    min_delta: 0.001
+    monitor: val_acc
+    patience: 20
+  ema:
+    decay: 0.9995
+    enabled: true
+  epochs: 60
+  freeze_backbone_epochs: 10
+  grad_clip_norm: 0.5
+  label_smoothing: 0.1
+  learning_rate: 8e-5
+  llrd:
+    enabled: true
+    gamma: 0.75
+  num_workers: 4
+  pairwise:
+    margin_m: 1.0
+    margin_weight: 0.5
+    pref_temperature_T: 1.0
+    tie_band_tau: 0.3
+    tie_weight: 1.0
+  sampler:
+    curriculum:
+      binning:
+        large_min_rank_diff: 8
+        medium_min_rank_diff: 4
+      schedule:
+        phases:
+        - epochs:
+          - 1
+          - 5
+          mix:
+            large: 0.8
+            medium: 0.2
+            small: 0.0
+        - epochs:
+          - 6
+          - 15
+          mix:
+            large: 0.5
+            medium: 0.4
+            small: 0.1
+        - epochs:
+          - 16
+          - -1
+          mix:
+            large: 0.4
+            medium: 0.4
+            small: 0.2
+    type: curriculum
+    weighted:
+      warmup_epochs: 20
+  scheduler:
+    min_lr: 1.0e-05
+    type: cosine_warmup
+    warmup_epochs: 10
+    warmup_start_factor: 0.1
+  swa:
+    anneal_epochs: 10
+    enabled: true
+    start_epoch: 50
+  weight_decay: 0.0005

@@ -1,0 +1,44 @@
+LPIFM model weights and LPIFM-authored preference / ranking label datasets
+are licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International (CC BY-NC-SA 4.0).
+
+You are free to:
+  Share — copy and redistribute the material in any medium or format
+  Adapt — remix, transform, and build upon the material
+
+Under the following terms:
+  Attribution — You must give appropriate credit, provide a link to the
+    license, and indicate if changes were made.
+  NonCommercial — You may not use the material for commercial purposes.
+  ShareAlike — If you remix, transform, or build upon the material, you
+    must distribute your contributions under the same license as the original.
+
+Full legal code:
+  https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Human-readable summary:
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Covered by this notice (when redistributed with this repository or Zenodo/HF
+release packages):
+  - Released LPIFM checkpoint weights (e.g. checkpoints/lpifm_vifb_baseline_v1.pt
+    and EVAFusion preference fine-tune checkpoints)
+  - LPIFM-authored VIFB pairwise preference JSON labels under Dataset/VIFB/*.json
+    (and the matching Zenodo preference_dataset_vifb/ pack)
+  - Other LPIFM-constructed preference / ranking label assets published with
+    the companion Zenodo / Hugging Face release
+
+NOT covered by this notice (third-party; obtain from original sources):
+  - VIFB infrared / visible / fused images (Zhang et al.). These images are not
+    redistributed with the GitHub or Zenodo releases; obtain them from the
+    official VIFB repository: https://github.com/xingchenzhang/VIFB
+  - EVAFusion source images, cooked images, code, and upstream model weights.
+    They are not redistributed here; obtain them from the official EVAFusion
+    project and follow its terms: https://github.com/ALKA-Wind/EVAFusion
+  - timm / ConvNeXt-V2 pretrained ImageNet backbones — follow their upstream
+    licenses. Released LPIFM fine-tuned checkpoints cover only the LPIFM
+    contribution under this CC BY-NC-SA 4.0 notice.
+
+Source code in this repository is licensed separately under AGPL-3.0
+(see LICENSE). For the Zenodo companion archive, the AGPL text is mirrored as
+LICENSE_CODE_AGPL-3.0.txt; the runnable code lives on GitHub.

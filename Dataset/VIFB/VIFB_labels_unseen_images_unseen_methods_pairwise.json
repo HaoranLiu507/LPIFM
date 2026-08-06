@@ -1,0 +1,377 @@
+[
+  {
+    "a_path": "FPDE/carLight.jpg",
+    "b_path": "GTF/carLight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carShadow.jpg",
+    "b_path": "GTF/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manCall.jpg",
+    "b_path": "GTF/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/running.jpg",
+    "b_path": "GTF/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/tricycle.jpg",
+    "b_path": "GTF/tricycle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carLight.jpg",
+    "b_path": "Hybrid_MSD/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carShadow.jpg",
+    "b_path": "Hybrid_MSD/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manCall.jpg",
+    "b_path": "Hybrid_MSD/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/running.jpg",
+    "b_path": "Hybrid_MSD/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/tricycle.jpg",
+    "b_path": "Hybrid_MSD/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carLight.jpg",
+    "b_path": "MGFF/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carShadow.jpg",
+    "b_path": "MGFF/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manCall.jpg",
+    "b_path": "MGFF/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/running.jpg",
+    "b_path": "MGFF/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/tricycle.jpg",
+    "b_path": "MGFF/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carLight.jpg",
+    "b_path": "NSCT_SR/carLight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carShadow.jpg",
+    "b_path": "NSCT_SR/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manCall.jpg",
+    "b_path": "NSCT_SR/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/running.jpg",
+    "b_path": "NSCT_SR/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/tricycle.jpg",
+    "b_path": "NSCT_SR/tricycle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carLight.jpg",
+    "b_path": "U2Fusion/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carShadow.jpg",
+    "b_path": "U2Fusion/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manCall.jpg",
+    "b_path": "U2Fusion/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/running.jpg",
+    "b_path": "U2Fusion/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/tricycle.jpg",
+    "b_path": "U2Fusion/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carLight.jpg",
+    "b_path": "Hybrid_MSD/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carShadow.jpg",
+    "b_path": "Hybrid_MSD/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCall.jpg",
+    "b_path": "Hybrid_MSD/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/running.jpg",
+    "b_path": "Hybrid_MSD/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/tricycle.jpg",
+    "b_path": "Hybrid_MSD/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carLight.jpg",
+    "b_path": "MGFF/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carShadow.jpg",
+    "b_path": "MGFF/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCall.jpg",
+    "b_path": "MGFF/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/running.jpg",
+    "b_path": "MGFF/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/tricycle.jpg",
+    "b_path": "MGFF/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carLight.jpg",
+    "b_path": "NSCT_SR/carLight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "GTF/carShadow.jpg",
+    "b_path": "NSCT_SR/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "GTF/manCall.jpg",
+    "b_path": "NSCT_SR/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/running.jpg",
+    "b_path": "NSCT_SR/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/tricycle.jpg",
+    "b_path": "NSCT_SR/tricycle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "GTF/carLight.jpg",
+    "b_path": "U2Fusion/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carShadow.jpg",
+    "b_path": "U2Fusion/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCall.jpg",
+    "b_path": "U2Fusion/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/running.jpg",
+    "b_path": "U2Fusion/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/tricycle.jpg",
+    "b_path": "U2Fusion/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/carLight.jpg",
+    "b_path": "MGFF/carLight.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "Hybrid_MSD/carShadow.jpg",
+    "b_path": "MGFF/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manCall.jpg",
+    "b_path": "MGFF/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/running.jpg",
+    "b_path": "MGFF/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/tricycle.jpg",
+    "b_path": "MGFF/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/carLight.jpg",
+    "b_path": "NSCT_SR/carLight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/carShadow.jpg",
+    "b_path": "NSCT_SR/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manCall.jpg",
+    "b_path": "NSCT_SR/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/running.jpg",
+    "b_path": "NSCT_SR/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/tricycle.jpg",
+    "b_path": "NSCT_SR/tricycle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/carLight.jpg",
+    "b_path": "U2Fusion/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/carShadow.jpg",
+    "b_path": "U2Fusion/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/manCall.jpg",
+    "b_path": "U2Fusion/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/running.jpg",
+    "b_path": "U2Fusion/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/tricycle.jpg",
+    "b_path": "U2Fusion/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/carLight.jpg",
+    "b_path": "NSCT_SR/carLight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/carShadow.jpg",
+    "b_path": "NSCT_SR/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/manCall.jpg",
+    "b_path": "NSCT_SR/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/running.jpg",
+    "b_path": "NSCT_SR/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/tricycle.jpg",
+    "b_path": "NSCT_SR/tricycle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/carLight.jpg",
+    "b_path": "U2Fusion/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/carShadow.jpg",
+    "b_path": "U2Fusion/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/manCall.jpg",
+    "b_path": "U2Fusion/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/running.jpg",
+    "b_path": "U2Fusion/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/tricycle.jpg",
+    "b_path": "U2Fusion/tricycle.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "NSCT_SR/carLight.jpg",
+    "b_path": "U2Fusion/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/carShadow.jpg",
+    "b_path": "U2Fusion/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/manCall.jpg",
+    "b_path": "U2Fusion/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/running.jpg",
+    "b_path": "U2Fusion/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/tricycle.jpg",
+    "b_path": "U2Fusion/tricycle.jpg",
+    "label": 1
+  }
+]

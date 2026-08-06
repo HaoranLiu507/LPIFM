@@ -1,0 +1,109 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# PyTorch / Deep Learning checkpoints (do not commit weights)
+# local release weights live under checkpoints/*.pt (ignored)
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+!checkpoints/.gitkeep
+!outputs/.gitkeep
+
+# Local / research run artifacts
+runs/
+wandb/
+mlruns/
+.neptune/
+optuna_runs*/
+optuna/
+predictions/
+eval_outputs/
+outputs/*
+!outputs/.gitkeep
+
+# Dataset: drop bulky / third-party image trees from Git
+# Keeps Dataset/VIFB/*.json labels and Dataset/VIFB/README.md trackable
+Dataset/EVAFusion/
+Dataset/EVAFusion_LPIFM/
+Dataset/VIFB/*/
+
+# Logs / temp
+*.log
+logs/
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# Local secrets
+.env.*
+credentials.json

@@ -1,0 +1,1577 @@
+[
+  {
+    "a_path": "FPDE/carLight.jpg",
+    "b_path": "GTF/carLight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carShadow.jpg",
+    "b_path": "GTF/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carWhite.jpg",
+    "b_path": "GTF/carWhite.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/elecbike.jpg",
+    "b_path": "GTF/elecbike.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/fight.jpg",
+    "b_path": "GTF/fight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/kettle.jpg",
+    "b_path": "GTF/kettle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/labMan.jpg",
+    "b_path": "GTF/labMan.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/man.jpg",
+    "b_path": "GTF/man.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manCall.jpg",
+    "b_path": "GTF/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manCar.jpg",
+    "b_path": "GTF/manCar.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manlight.jpg",
+    "b_path": "GTF/manlight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manWalking.jpg",
+    "b_path": "GTF/manWalking.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manwithbag.jpg",
+    "b_path": "GTF/manwithbag.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/nightCar.jpg",
+    "b_path": "GTF/nightCar.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/peopleshadow.jpg",
+    "b_path": "GTF/peopleshadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/running.jpg",
+    "b_path": "GTF/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/snow.jpg",
+    "b_path": "GTF/snow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/tricycle.jpg",
+    "b_path": "GTF/tricycle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/walking.jpg",
+    "b_path": "GTF/walking.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/walking2.jpg",
+    "b_path": "GTF/walking2.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walkingnight.jpg",
+    "b_path": "GTF/walkingnight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carLight.jpg",
+    "b_path": "Hybrid_MSD/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carShadow.jpg",
+    "b_path": "Hybrid_MSD/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carWhite.jpg",
+    "b_path": "Hybrid_MSD/carWhite.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/elecbike.jpg",
+    "b_path": "Hybrid_MSD/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/fight.jpg",
+    "b_path": "Hybrid_MSD/fight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/kettle.jpg",
+    "b_path": "Hybrid_MSD/kettle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/labMan.jpg",
+    "b_path": "Hybrid_MSD/labMan.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/man.jpg",
+    "b_path": "Hybrid_MSD/man.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manCall.jpg",
+    "b_path": "Hybrid_MSD/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manCar.jpg",
+    "b_path": "Hybrid_MSD/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manlight.jpg",
+    "b_path": "Hybrid_MSD/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manWalking.jpg",
+    "b_path": "Hybrid_MSD/manWalking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manwithbag.jpg",
+    "b_path": "Hybrid_MSD/manwithbag.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/nightCar.jpg",
+    "b_path": "Hybrid_MSD/nightCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/peopleshadow.jpg",
+    "b_path": "Hybrid_MSD/peopleshadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/running.jpg",
+    "b_path": "Hybrid_MSD/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/snow.jpg",
+    "b_path": "Hybrid_MSD/snow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/tricycle.jpg",
+    "b_path": "Hybrid_MSD/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walking.jpg",
+    "b_path": "Hybrid_MSD/walking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walking2.jpg",
+    "b_path": "Hybrid_MSD/walking2.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walkingnight.jpg",
+    "b_path": "Hybrid_MSD/walkingnight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carLight.jpg",
+    "b_path": "MGFF/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carShadow.jpg",
+    "b_path": "MGFF/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carWhite.jpg",
+    "b_path": "MGFF/carWhite.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/elecbike.jpg",
+    "b_path": "MGFF/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/fight.jpg",
+    "b_path": "MGFF/fight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/kettle.jpg",
+    "b_path": "MGFF/kettle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/labMan.jpg",
+    "b_path": "MGFF/labMan.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/man.jpg",
+    "b_path": "MGFF/man.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manCall.jpg",
+    "b_path": "MGFF/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manCar.jpg",
+    "b_path": "MGFF/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manlight.jpg",
+    "b_path": "MGFF/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manWalking.jpg",
+    "b_path": "MGFF/manWalking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manwithbag.jpg",
+    "b_path": "MGFF/manwithbag.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/nightCar.jpg",
+    "b_path": "MGFF/nightCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/peopleshadow.jpg",
+    "b_path": "MGFF/peopleshadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/running.jpg",
+    "b_path": "MGFF/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/snow.jpg",
+    "b_path": "MGFF/snow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/tricycle.jpg",
+    "b_path": "MGFF/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walking.jpg",
+    "b_path": "MGFF/walking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walking2.jpg",
+    "b_path": "MGFF/walking2.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walkingnight.jpg",
+    "b_path": "MGFF/walkingnight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carLight.jpg",
+    "b_path": "NSCT_SR/carLight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carShadow.jpg",
+    "b_path": "NSCT_SR/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carWhite.jpg",
+    "b_path": "NSCT_SR/carWhite.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/elecbike.jpg",
+    "b_path": "NSCT_SR/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/fight.jpg",
+    "b_path": "NSCT_SR/fight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/kettle.jpg",
+    "b_path": "NSCT_SR/kettle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/labMan.jpg",
+    "b_path": "NSCT_SR/labMan.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/man.jpg",
+    "b_path": "NSCT_SR/man.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manCall.jpg",
+    "b_path": "NSCT_SR/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manCar.jpg",
+    "b_path": "NSCT_SR/manCar.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manlight.jpg",
+    "b_path": "NSCT_SR/manlight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manWalking.jpg",
+    "b_path": "NSCT_SR/manWalking.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/manwithbag.jpg",
+    "b_path": "NSCT_SR/manwithbag.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/nightCar.jpg",
+    "b_path": "NSCT_SR/nightCar.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/peopleshadow.jpg",
+    "b_path": "NSCT_SR/peopleshadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/running.jpg",
+    "b_path": "NSCT_SR/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/snow.jpg",
+    "b_path": "NSCT_SR/snow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/tricycle.jpg",
+    "b_path": "NSCT_SR/tricycle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/walking.jpg",
+    "b_path": "NSCT_SR/walking.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/walking2.jpg",
+    "b_path": "NSCT_SR/walking2.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walkingnight.jpg",
+    "b_path": "NSCT_SR/walkingnight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/carLight.jpg",
+    "b_path": "U2Fusion/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carShadow.jpg",
+    "b_path": "U2Fusion/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/carWhite.jpg",
+    "b_path": "U2Fusion/carWhite.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/elecbike.jpg",
+    "b_path": "U2Fusion/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/fight.jpg",
+    "b_path": "U2Fusion/fight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/kettle.jpg",
+    "b_path": "U2Fusion/kettle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/labMan.jpg",
+    "b_path": "U2Fusion/labMan.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/man.jpg",
+    "b_path": "U2Fusion/man.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manCall.jpg",
+    "b_path": "U2Fusion/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manCar.jpg",
+    "b_path": "U2Fusion/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manlight.jpg",
+    "b_path": "U2Fusion/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manWalking.jpg",
+    "b_path": "U2Fusion/manWalking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/manwithbag.jpg",
+    "b_path": "U2Fusion/manwithbag.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/nightCar.jpg",
+    "b_path": "U2Fusion/nightCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/peopleshadow.jpg",
+    "b_path": "U2Fusion/peopleshadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "FPDE/running.jpg",
+    "b_path": "U2Fusion/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/snow.jpg",
+    "b_path": "U2Fusion/snow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/tricycle.jpg",
+    "b_path": "U2Fusion/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walking.jpg",
+    "b_path": "U2Fusion/walking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walking2.jpg",
+    "b_path": "U2Fusion/walking2.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "FPDE/walkingnight.jpg",
+    "b_path": "U2Fusion/walkingnight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carLight.jpg",
+    "b_path": "Hybrid_MSD/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carShadow.jpg",
+    "b_path": "Hybrid_MSD/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carWhite.jpg",
+    "b_path": "Hybrid_MSD/carWhite.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/elecbike.jpg",
+    "b_path": "Hybrid_MSD/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/fight.jpg",
+    "b_path": "Hybrid_MSD/fight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/kettle.jpg",
+    "b_path": "Hybrid_MSD/kettle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/labMan.jpg",
+    "b_path": "Hybrid_MSD/labMan.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/man.jpg",
+    "b_path": "Hybrid_MSD/man.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCall.jpg",
+    "b_path": "Hybrid_MSD/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCar.jpg",
+    "b_path": "Hybrid_MSD/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manlight.jpg",
+    "b_path": "Hybrid_MSD/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manWalking.jpg",
+    "b_path": "Hybrid_MSD/manWalking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manwithbag.jpg",
+    "b_path": "Hybrid_MSD/manwithbag.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/nightCar.jpg",
+    "b_path": "Hybrid_MSD/nightCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/peopleshadow.jpg",
+    "b_path": "Hybrid_MSD/peopleshadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/running.jpg",
+    "b_path": "Hybrid_MSD/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/snow.jpg",
+    "b_path": "Hybrid_MSD/snow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/tricycle.jpg",
+    "b_path": "Hybrid_MSD/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walking.jpg",
+    "b_path": "Hybrid_MSD/walking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walking2.jpg",
+    "b_path": "Hybrid_MSD/walking2.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walkingnight.jpg",
+    "b_path": "Hybrid_MSD/walkingnight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carLight.jpg",
+    "b_path": "MGFF/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carShadow.jpg",
+    "b_path": "MGFF/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carWhite.jpg",
+    "b_path": "MGFF/carWhite.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/elecbike.jpg",
+    "b_path": "MGFF/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/fight.jpg",
+    "b_path": "MGFF/fight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/kettle.jpg",
+    "b_path": "MGFF/kettle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/labMan.jpg",
+    "b_path": "MGFF/labMan.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/man.jpg",
+    "b_path": "MGFF/man.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCall.jpg",
+    "b_path": "MGFF/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCar.jpg",
+    "b_path": "MGFF/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manlight.jpg",
+    "b_path": "MGFF/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manWalking.jpg",
+    "b_path": "MGFF/manWalking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manwithbag.jpg",
+    "b_path": "MGFF/manwithbag.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/nightCar.jpg",
+    "b_path": "MGFF/nightCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/peopleshadow.jpg",
+    "b_path": "MGFF/peopleshadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/running.jpg",
+    "b_path": "MGFF/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/snow.jpg",
+    "b_path": "MGFF/snow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/tricycle.jpg",
+    "b_path": "MGFF/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walking.jpg",
+    "b_path": "MGFF/walking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walking2.jpg",
+    "b_path": "MGFF/walking2.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walkingnight.jpg",
+    "b_path": "MGFF/walkingnight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carLight.jpg",
+    "b_path": "NSCT_SR/carLight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "GTF/carShadow.jpg",
+    "b_path": "NSCT_SR/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "GTF/carWhite.jpg",
+    "b_path": "NSCT_SR/carWhite.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/elecbike.jpg",
+    "b_path": "NSCT_SR/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/fight.jpg",
+    "b_path": "NSCT_SR/fight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/kettle.jpg",
+    "b_path": "NSCT_SR/kettle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/labMan.jpg",
+    "b_path": "NSCT_SR/labMan.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/man.jpg",
+    "b_path": "NSCT_SR/man.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCall.jpg",
+    "b_path": "NSCT_SR/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCar.jpg",
+    "b_path": "NSCT_SR/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manlight.jpg",
+    "b_path": "NSCT_SR/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manWalking.jpg",
+    "b_path": "NSCT_SR/manWalking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manwithbag.jpg",
+    "b_path": "NSCT_SR/manwithbag.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/nightCar.jpg",
+    "b_path": "NSCT_SR/nightCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/peopleshadow.jpg",
+    "b_path": "NSCT_SR/peopleshadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/running.jpg",
+    "b_path": "NSCT_SR/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/snow.jpg",
+    "b_path": "NSCT_SR/snow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/tricycle.jpg",
+    "b_path": "NSCT_SR/tricycle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "GTF/walking.jpg",
+    "b_path": "NSCT_SR/walking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walking2.jpg",
+    "b_path": "NSCT_SR/walking2.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walkingnight.jpg",
+    "b_path": "NSCT_SR/walkingnight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carLight.jpg",
+    "b_path": "U2Fusion/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carShadow.jpg",
+    "b_path": "U2Fusion/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/carWhite.jpg",
+    "b_path": "U2Fusion/carWhite.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/elecbike.jpg",
+    "b_path": "U2Fusion/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/fight.jpg",
+    "b_path": "U2Fusion/fight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/kettle.jpg",
+    "b_path": "U2Fusion/kettle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/labMan.jpg",
+    "b_path": "U2Fusion/labMan.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/man.jpg",
+    "b_path": "U2Fusion/man.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCall.jpg",
+    "b_path": "U2Fusion/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manCar.jpg",
+    "b_path": "U2Fusion/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manlight.jpg",
+    "b_path": "U2Fusion/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manWalking.jpg",
+    "b_path": "U2Fusion/manWalking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/manwithbag.jpg",
+    "b_path": "U2Fusion/manwithbag.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/nightCar.jpg",
+    "b_path": "U2Fusion/nightCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/peopleshadow.jpg",
+    "b_path": "U2Fusion/peopleshadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/running.jpg",
+    "b_path": "U2Fusion/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/snow.jpg",
+    "b_path": "U2Fusion/snow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/tricycle.jpg",
+    "b_path": "U2Fusion/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walking.jpg",
+    "b_path": "U2Fusion/walking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walking2.jpg",
+    "b_path": "U2Fusion/walking2.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "GTF/walkingnight.jpg",
+    "b_path": "U2Fusion/walkingnight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/carLight.jpg",
+    "b_path": "MGFF/carLight.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "Hybrid_MSD/carShadow.jpg",
+    "b_path": "MGFF/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/carWhite.jpg",
+    "b_path": "MGFF/carWhite.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/elecbike.jpg",
+    "b_path": "MGFF/elecbike.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/fight.jpg",
+    "b_path": "MGFF/fight.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "Hybrid_MSD/kettle.jpg",
+    "b_path": "MGFF/kettle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/labMan.jpg",
+    "b_path": "MGFF/labMan.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "Hybrid_MSD/man.jpg",
+    "b_path": "MGFF/man.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manCall.jpg",
+    "b_path": "MGFF/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manCar.jpg",
+    "b_path": "MGFF/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/manlight.jpg",
+    "b_path": "MGFF/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/manWalking.jpg",
+    "b_path": "MGFF/manWalking.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manwithbag.jpg",
+    "b_path": "MGFF/manwithbag.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/nightCar.jpg",
+    "b_path": "MGFF/nightCar.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/peopleshadow.jpg",
+    "b_path": "MGFF/peopleshadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/running.jpg",
+    "b_path": "MGFF/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/snow.jpg",
+    "b_path": "MGFF/snow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/tricycle.jpg",
+    "b_path": "MGFF/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/walking.jpg",
+    "b_path": "MGFF/walking.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "Hybrid_MSD/walking2.jpg",
+    "b_path": "MGFF/walking2.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/walkingnight.jpg",
+    "b_path": "MGFF/walkingnight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/carLight.jpg",
+    "b_path": "NSCT_SR/carLight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/carShadow.jpg",
+    "b_path": "NSCT_SR/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/carWhite.jpg",
+    "b_path": "NSCT_SR/carWhite.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/elecbike.jpg",
+    "b_path": "NSCT_SR/elecbike.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/fight.jpg",
+    "b_path": "NSCT_SR/fight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/kettle.jpg",
+    "b_path": "NSCT_SR/kettle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/labMan.jpg",
+    "b_path": "NSCT_SR/labMan.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/man.jpg",
+    "b_path": "NSCT_SR/man.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manCall.jpg",
+    "b_path": "NSCT_SR/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manCar.jpg",
+    "b_path": "NSCT_SR/manCar.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manlight.jpg",
+    "b_path": "NSCT_SR/manlight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manWalking.jpg",
+    "b_path": "NSCT_SR/manWalking.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manwithbag.jpg",
+    "b_path": "NSCT_SR/manwithbag.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/nightCar.jpg",
+    "b_path": "NSCT_SR/nightCar.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/peopleshadow.jpg",
+    "b_path": "NSCT_SR/peopleshadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/running.jpg",
+    "b_path": "NSCT_SR/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/snow.jpg",
+    "b_path": "NSCT_SR/snow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/tricycle.jpg",
+    "b_path": "NSCT_SR/tricycle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/walking.jpg",
+    "b_path": "NSCT_SR/walking.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/walking2.jpg",
+    "b_path": "NSCT_SR/walking2.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/walkingnight.jpg",
+    "b_path": "NSCT_SR/walkingnight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/carLight.jpg",
+    "b_path": "U2Fusion/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/carShadow.jpg",
+    "b_path": "U2Fusion/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/carWhite.jpg",
+    "b_path": "U2Fusion/carWhite.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/elecbike.jpg",
+    "b_path": "U2Fusion/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/fight.jpg",
+    "b_path": "U2Fusion/fight.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "Hybrid_MSD/kettle.jpg",
+    "b_path": "U2Fusion/kettle.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "Hybrid_MSD/labMan.jpg",
+    "b_path": "U2Fusion/labMan.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/man.jpg",
+    "b_path": "U2Fusion/man.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "Hybrid_MSD/manCall.jpg",
+    "b_path": "U2Fusion/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/manCar.jpg",
+    "b_path": "U2Fusion/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/manlight.jpg",
+    "b_path": "U2Fusion/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/manWalking.jpg",
+    "b_path": "U2Fusion/manWalking.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "Hybrid_MSD/manwithbag.jpg",
+    "b_path": "U2Fusion/manwithbag.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "Hybrid_MSD/nightCar.jpg",
+    "b_path": "U2Fusion/nightCar.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/peopleshadow.jpg",
+    "b_path": "U2Fusion/peopleshadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/running.jpg",
+    "b_path": "U2Fusion/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/snow.jpg",
+    "b_path": "U2Fusion/snow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/tricycle.jpg",
+    "b_path": "U2Fusion/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/walking.jpg",
+    "b_path": "U2Fusion/walking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "Hybrid_MSD/walking2.jpg",
+    "b_path": "U2Fusion/walking2.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "Hybrid_MSD/walkingnight.jpg",
+    "b_path": "U2Fusion/walkingnight.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "MGFF/carLight.jpg",
+    "b_path": "NSCT_SR/carLight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/carShadow.jpg",
+    "b_path": "NSCT_SR/carShadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/carWhite.jpg",
+    "b_path": "NSCT_SR/carWhite.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/elecbike.jpg",
+    "b_path": "NSCT_SR/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/fight.jpg",
+    "b_path": "NSCT_SR/fight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/kettle.jpg",
+    "b_path": "NSCT_SR/kettle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/labMan.jpg",
+    "b_path": "NSCT_SR/labMan.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/man.jpg",
+    "b_path": "NSCT_SR/man.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/manCall.jpg",
+    "b_path": "NSCT_SR/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/manCar.jpg",
+    "b_path": "NSCT_SR/manCar.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/manlight.jpg",
+    "b_path": "NSCT_SR/manlight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/manWalking.jpg",
+    "b_path": "NSCT_SR/manWalking.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/manwithbag.jpg",
+    "b_path": "NSCT_SR/manwithbag.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/nightCar.jpg",
+    "b_path": "NSCT_SR/nightCar.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/peopleshadow.jpg",
+    "b_path": "NSCT_SR/peopleshadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/running.jpg",
+    "b_path": "NSCT_SR/running.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/snow.jpg",
+    "b_path": "NSCT_SR/snow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/tricycle.jpg",
+    "b_path": "NSCT_SR/tricycle.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/walking.jpg",
+    "b_path": "NSCT_SR/walking.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/walking2.jpg",
+    "b_path": "NSCT_SR/walking2.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/walkingnight.jpg",
+    "b_path": "NSCT_SR/walkingnight.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/carLight.jpg",
+    "b_path": "U2Fusion/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/carShadow.jpg",
+    "b_path": "U2Fusion/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/carWhite.jpg",
+    "b_path": "U2Fusion/carWhite.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/elecbike.jpg",
+    "b_path": "U2Fusion/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/fight.jpg",
+    "b_path": "U2Fusion/fight.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "MGFF/kettle.jpg",
+    "b_path": "U2Fusion/kettle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/labMan.jpg",
+    "b_path": "U2Fusion/labMan.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/man.jpg",
+    "b_path": "U2Fusion/man.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/manCall.jpg",
+    "b_path": "U2Fusion/manCall.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/manCar.jpg",
+    "b_path": "U2Fusion/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/manlight.jpg",
+    "b_path": "U2Fusion/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/manWalking.jpg",
+    "b_path": "U2Fusion/manWalking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/manwithbag.jpg",
+    "b_path": "U2Fusion/manwithbag.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/nightCar.jpg",
+    "b_path": "U2Fusion/nightCar.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "MGFF/peopleshadow.jpg",
+    "b_path": "U2Fusion/peopleshadow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/running.jpg",
+    "b_path": "U2Fusion/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/snow.jpg",
+    "b_path": "U2Fusion/snow.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/tricycle.jpg",
+    "b_path": "U2Fusion/tricycle.jpg",
+    "label": 2
+  },
+  {
+    "a_path": "MGFF/walking.jpg",
+    "b_path": "U2Fusion/walking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "MGFF/walking2.jpg",
+    "b_path": "U2Fusion/walking2.jpg",
+    "label": 0
+  },
+  {
+    "a_path": "MGFF/walkingnight.jpg",
+    "b_path": "U2Fusion/walkingnight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/carLight.jpg",
+    "b_path": "U2Fusion/carLight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/carShadow.jpg",
+    "b_path": "U2Fusion/carShadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/carWhite.jpg",
+    "b_path": "U2Fusion/carWhite.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/elecbike.jpg",
+    "b_path": "U2Fusion/elecbike.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/fight.jpg",
+    "b_path": "U2Fusion/fight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/kettle.jpg",
+    "b_path": "U2Fusion/kettle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/labMan.jpg",
+    "b_path": "U2Fusion/labMan.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/man.jpg",
+    "b_path": "U2Fusion/man.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/manCall.jpg",
+    "b_path": "U2Fusion/manCall.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/manCar.jpg",
+    "b_path": "U2Fusion/manCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/manlight.jpg",
+    "b_path": "U2Fusion/manlight.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/manWalking.jpg",
+    "b_path": "U2Fusion/manWalking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/manwithbag.jpg",
+    "b_path": "U2Fusion/manwithbag.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/nightCar.jpg",
+    "b_path": "U2Fusion/nightCar.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/peopleshadow.jpg",
+    "b_path": "U2Fusion/peopleshadow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/running.jpg",
+    "b_path": "U2Fusion/running.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/snow.jpg",
+    "b_path": "U2Fusion/snow.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/tricycle.jpg",
+    "b_path": "U2Fusion/tricycle.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/walking.jpg",
+    "b_path": "U2Fusion/walking.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/walking2.jpg",
+    "b_path": "U2Fusion/walking2.jpg",
+    "label": 1
+  },
+  {
+    "a_path": "NSCT_SR/walkingnight.jpg",
+    "b_path": "U2Fusion/walkingnight.jpg",
+    "label": 1
+  }
+]
