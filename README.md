@@ -30,10 +30,9 @@ classical objective metrics prefer the result rejected by humans.*
 | --- | --- | --- |
 | GitHub | Source code and examples | This repository |
 | Zenodo | Checkpoints, labels, configs, and objective metrics | Added after DOI minting |
-| Hugging Face | Model checkpoint mirror | Added after repository publication |
+| Hugging Face | VIFB baseline checkpoint | [FengShaner/LPIFM](https://huggingface.co/FengShaner/LPIFM) |
 
-The Zenodo DOI and Hugging Face repository ID are intentionally left unset
-until those records are public. After they exist, update
+The Zenodo DOI is left unset until that record is public. After minting, update
 [`scripts/download_assets.py`](scripts/download_assets.py) and the citation
 files.
 

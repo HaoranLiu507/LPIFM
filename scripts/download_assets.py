@@ -14,7 +14,7 @@ from pathlib import Path
 
 # Placeholders — fill after Zenodo / HF publish.
 ZENODO_DOI = "TODO_ZENODO_DOI"
-HF_REPO = "TODO_HF_REPO"
+HF_REPO = "FengShaner/LPIFM"
 
 # Direct file URLs (replace with real links; leave TODO to force a clear error).
 ASSETS = {
