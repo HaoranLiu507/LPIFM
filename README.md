@@ -199,18 +199,23 @@ Recommended setup:
 1. Copy / download the EVAFusion preference pack; set `dataset.root` and
    `dataset.labels_json` in a FT YAML (start from `configs/lpifm_vifb_baseline_v1.yaml`).
 2. Set `training.learning_rate: 1.0e-5`, `training.epochs: 3`.
-3. Initialize from the VIFB baseline weights (place
-   `checkpoints/lpifm_vifb_baseline_v1.pt` as the run's starting
-   `latest_checkpoint.pt` under your `--out_dir`, or load via your usual
-   checkpoint restore path in `train.py`).
+3. Initialize from the VIFB baseline with `--init_from` (loads **model weights
+   only**, starts at epoch 1; does not restore optimizer / scheduler / EMA /
+   SWA / epoch). Do **not** copy the baseline file to
+   `{out_dir}/latest_checkpoint.pt` — that path is for true resume, and the
+   released baseline has `epoch=60`, so a 3-epoch FT run would skip training.
 4. For paper numbers, use the **best checkpoint at epoch 3**
    (`lpifm_evafusion_ft_v1.pt`).
 
 ```bash
 python train.py \
   --config path/to/evafusion_pref_ft.yaml \
-  --out_dir runs/evafusion_pref_ft
+  --out_dir runs/evafusion_pref_ft \
+  --init_from checkpoints/lpifm_vifb_baseline_v1.pt
 ```
+
+If `{out_dir}/latest_checkpoint.pt` already exists, resume takes precedence and
+`--init_from` is ignored.
 
 ---
 

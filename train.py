@@ -389,6 +389,16 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--timestamp", action="store_true", help="Add timestamp to output directory name")
     p.add_argument("--seed", type=int, help="Override global random seed for training reproducibility")
     p.add_argument("--split_seed", type=int, help="Override dataset split seed (keeps task constant across runs)")
+    p.add_argument(
+        "--init_from",
+        type=str,
+        default=None,
+        help=(
+            "Load model weights only from a checkpoint and start training from epoch 1. "
+            "Does not restore optimizer/scheduler/EMA/SWA/epoch. "
+            "Ignored when {out_dir}/latest_checkpoint.pt exists (resume takes precedence)."
+        ),
+    )
     return p.parse_args()
 
 
@@ -902,8 +912,15 @@ def main() -> None:
         )
 
     # Try to load checkpoint if it exists
+    # Precedence: {out_dir}/latest_checkpoint.pt resume wins over --init_from.
+    # --init_from is used only for a fresh out_dir (no latest checkpoint).
     start_epoch = 1
     if is_resuming:
+        if getattr(args, "init_from", None):
+            log(
+                f"ℹ️  --init_from={args.init_from} ignored because resume checkpoint exists: "
+                f"{latest_ckpt_path}"
+            )
         log(f"🔄 Found existing checkpoint: {latest_ckpt_path}")
         try:
             # Load checkpoint with weights_only=True for security, but handle missing keys
@@ -941,6 +958,40 @@ def main() -> None:
         except Exception as e:
             log(f"⚠️  Failed to load checkpoint: {str(e)}")
             log("🆕 Starting fresh training due to checkpoint loading error")
+            start_epoch = 1
+            best_val_acc = 0.0
+    elif getattr(args, "init_from", None):
+        init_path = args.init_from
+        log(f"📥 Initializing model weights from --init_from: {init_path}")
+        try:
+            checkpoint = torch.load(init_path, map_location=device, weights_only=False)
+            if "model_state_dict" in checkpoint:
+                state = checkpoint["model_state_dict"]
+                key_used = "model_state_dict"
+            elif "swa_state_dict" in checkpoint and checkpoint["swa_state_dict"] is not None:
+                # Fallback only when model weights are absent
+                state = checkpoint["swa_state_dict"]
+                key_used = "swa_state_dict"
+            elif isinstance(checkpoint, dict) and all(
+                isinstance(k, str) and hasattr(v, "shape") for k, v in list(checkpoint.items())[:3]
+            ):
+                # Raw state_dict
+                state = checkpoint
+                key_used = "raw_state_dict"
+            else:
+                raise KeyError(
+                    "Checkpoint has neither model_state_dict nor usable swa_state_dict / state_dict"
+                )
+            model.load_state_dict(state)
+            start_epoch = 1
+            best_val_acc = 0.0
+            log(
+                f"✅ Loaded model weights from {key_used}; "
+                "optimizer/scheduler/EMA/SWA/epoch NOT restored; start_epoch=1"
+            )
+        except Exception as e:
+            log(f"⚠️  Failed to load --init_from checkpoint: {str(e)}")
+            log("🆕 Starting fresh training due to init_from loading error")
             start_epoch = 1
             best_val_acc = 0.0
     else:
