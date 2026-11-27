@@ -25,6 +25,7 @@ try:
 except ImportError:
     PTFLOPS_AVAILABLE = False
 
+from lpifm.checkpoint import WEIGHT_VARIANTS, select_weights
 from lpifm.dataset import FusionPairDataset, build_default_transform, build_joint_transform
 from lpifm.model import LPIFM, compute_loss
 from lpifm.backbones import build_backbone
@@ -399,7 +400,12 @@ def parse_args() -> argparse.Namespace:
             "Ignored when {out_dir}/latest_checkpoint.pt exists (resume takes precedence)."
         ),
     )
-    return p.parse_args()
+    p.add_argument("--init_weights", choices=WEIGHT_VARIANTS,
+                   help="Weights to read with --init_from (default: base; EVAFusion transfer: ema).")
+    args = p.parse_args()
+    if args.init_weights and not args.init_from:
+        p.error("--init_weights requires --init_from")
+    return args
 
 
 @torch.no_grad()
@@ -963,37 +969,15 @@ def main() -> None:
     elif getattr(args, "init_from", None):
         init_path = args.init_from
         log(f"📥 Initializing model weights from --init_from: {init_path}")
-        try:
-            checkpoint = torch.load(init_path, map_location=device, weights_only=False)
-            if "model_state_dict" in checkpoint:
-                state = checkpoint["model_state_dict"]
-                key_used = "model_state_dict"
-            elif "swa_state_dict" in checkpoint and checkpoint["swa_state_dict"] is not None:
-                # Fallback only when model weights are absent
-                state = checkpoint["swa_state_dict"]
-                key_used = "swa_state_dict"
-            elif isinstance(checkpoint, dict) and all(
-                isinstance(k, str) and hasattr(v, "shape") for k, v in list(checkpoint.items())[:3]
-            ):
-                # Raw state_dict
-                state = checkpoint
-                key_used = "raw_state_dict"
-            else:
-                raise KeyError(
-                    "Checkpoint has neither model_state_dict nor usable swa_state_dict / state_dict"
-                )
-            model.load_state_dict(state)
-            start_epoch = 1
-            best_val_acc = 0.0
-            log(
-                f"✅ Loaded model weights from {key_used}; "
-                "optimizer/scheduler/EMA/SWA/epoch NOT restored; start_epoch=1"
-            )
-        except Exception as e:
-            log(f"⚠️  Failed to load --init_from checkpoint: {str(e)}")
-            log("🆕 Starting fresh training due to init_from loading error")
-            start_epoch = 1
-            best_val_acc = 0.0
+        checkpoint = torch.load(init_path, map_location="cpu", weights_only=False)
+        state, variant = select_weights(checkpoint, args.init_weights or "base")
+        model.load_state_dict(state, strict=True)
+        if ema is not None:
+            ema.ema.load_state_dict(model.state_dict())
+        del state, checkpoint
+        start_epoch = 1
+        best_val_acc = 0.0
+        log(f"Loaded {variant} weights from {init_path} for a fresh optimizer and scheduler.")
     else:
         log("🆕 Starting fresh training (no checkpoint found)")
         best_val_acc = 0.0

@@ -22,6 +22,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 import yaml
 
+from lpifm.checkpoint import WEIGHT_VARIANTS
 from lpifm.inference import (
     DEFAULT_T,
     DEFAULT_TCAL,
@@ -282,6 +283,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
             "(skips baseline-baseline pairs). See caveats in outputs."
         ),
     )
+    p.add_argument("--weights", choices=WEIGHT_VARIANTS, help="Checkpoint weights; overrides inference.model_variant (default: base).")
     p.add_argument("--batch_size", type=int, default=8)
     p.add_argument("--num_workers", type=int, default=0)
     p.add_argument("--device", type=str, default=None, help="cuda / cpu (auto if omitted)")
@@ -350,6 +352,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         t=t,
         t_cal=t_cal,
         seed=args.seed,
+        weights=args.weights or inf_cfg.get("model_variant", "base"),
     )
 
     d_cals, decisions = forward_pairs(

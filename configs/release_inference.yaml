@@ -12,7 +12,7 @@ inference:
   # Ternary decode: d_cal = d / T_cal; >t → A(0), <-t → B(1), else Tie(2)
   tie_threshold_t: 0.3
   calibration_temperature_Tcal: 1.0
-  model_variant: auto  # prefer swa → ema → base when loading checkpoint
+  model_variant: base  # VIFB epoch-60 inference
 
 model:
   backbone:

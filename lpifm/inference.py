@@ -12,6 +12,7 @@ import torch
 from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 
+from lpifm.checkpoint import select_weights
 from lpifm.dataset import build_default_transform
 from lpifm.model import LPIFM
 
@@ -84,21 +85,6 @@ def _disable_pretrained(cfg: Dict[str, Any]) -> Dict[str, Any]:
     return cfg
 
 
-def _pick_state_dict(ckpt: Dict[str, Any]) -> Tuple[Any, str]:
-    """Load order: swa_state_dict → ema_state_dict → model_state_dict."""
-    for key, name in (
-        ("swa_state_dict", "swa"),
-        ("ema_state_dict", "ema"),
-        ("model_state_dict", "base"),
-    ):
-        sd = ckpt.get(key)
-        if sd is not None:
-            return sd, name
-    if "model" in ckpt and ckpt["model"] is not None:
-        return ckpt["model"], "base"
-    raise KeyError("Checkpoint has no swa/ema/model state_dict")
-
-
 @dataclass
 class InferenceBundle:
     model: LPIFM
@@ -120,6 +106,7 @@ def load_frozen_model(
     t: float = DEFAULT_T,
     t_cal: float = DEFAULT_TCAL,
     seed: Optional[int] = 200,
+    weights: str = "base",
 ) -> InferenceBundle:
     """Load a frozen LPIFM checkpoint for inference (no training)."""
     ckpt_path = Path(ckpt_path)
@@ -158,12 +145,8 @@ def load_frozen_model(
     image_size = int(config.get("dataset", {}).get("image_size", DEFAULT_IMAGE_SIZE))
     init_cfg = _disable_pretrained(config)
     model = LPIFM(init_cfg)
-    state_dict, variant = _pick_state_dict(ckpt)
-    missing, unexpected = model.load_state_dict(state_dict, strict=False)
-    if missing:
-        print(f"[lpifm.inference] load_state_dict missing keys: {len(missing)}")
-    if unexpected:
-        print(f"[lpifm.inference] load_state_dict unexpected keys: {len(unexpected)}")
+    state_dict, variant = select_weights(ckpt, weights)
+    model.load_state_dict(state_dict, strict=True)
 
     model.to(device)
     model.eval()

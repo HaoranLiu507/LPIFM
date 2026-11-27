@@ -98,7 +98,7 @@ See [`Dataset/VIFB/README.md`](Dataset/VIFB/README.md) for details.
 python predict.py \
   --config configs/release_inference.yaml \
   --dataset_root Dataset/VIFB \
-  --ckpt checkpoints/lpifm_vifb_baseline_v1.pt \
+  --ckpt checkpoints/lpifm_vifb_baseline_v1.pt --weights base \
   --image_name carLight.jpg \
   --a_dir U2Fusion \
   --b_dir SeAFusion
@@ -125,7 +125,7 @@ Dense pairwise LPIFM + T-BT ranking:
 ```bash
 python -m lpifm.rank_pool \
   --dataset_root Dataset/VIFB \
-  --ckpt checkpoints/lpifm_vifb_baseline_v1.pt \
+  --ckpt checkpoints/lpifm_vifb_baseline_v1.pt --weights base \
   --config configs/release_inference.yaml \
   --methods all \
   --extra_method_dirs MyNewFusion \
@@ -144,7 +144,7 @@ baseline methods:
 ```bash
 python -m lpifm.rank_pool \
   --dataset_root Dataset/VIFB \
-  --ckpt checkpoints/lpifm_vifb_baseline_v1.pt \
+  --ckpt checkpoints/lpifm_vifb_baseline_v1.pt --weights base \
   --config configs/release_inference.yaml \
   --methods all \
   --extra_method_dirs MyNewFusion \
@@ -162,7 +162,7 @@ filenames). Point `--dataset_root` at your tree:
 ```bash
 python -m lpifm.rank_pool \
   --dataset_root /path/to/MyFusionPool \
-  --ckpt checkpoints/lpifm_vifb_baseline_v1.pt \
+  --ckpt checkpoints/lpifm_vifb_baseline_v1.pt --weights base \
   --config configs/release_inference.yaml \
   --methods all \
   --output_dir outputs/rank_custom_pool
@@ -187,35 +187,34 @@ python train.py --config configs/lpifm_vifb_baseline_v1.yaml
 
 ### Fine-tune on EVAFusion preferences
 
-- Init from the VIFB baseline checkpoint.
-- Learning rate **1e-5**, **3-epoch** FT (`evafusion_pref_ft` recipe).
-- The paper reports the **best checkpoint at epoch 3**, released as
-  `lpifm_evafusion_ft_v1.pt`.
-- The Zenodo pack provides preference labels and reconstruction metadata. It
-  does not redistribute upstream EVAFusion images.
+Use the released VIFB checkpoint for both the primary VIFB model and the EVAFusion starting model. Select the weight field explicitly:
 
-Recommended setup:
+| Paper endpoint | Checkpoint | Inference flag |
+| --- | --- | --- |
+| VIFB primary | `lpifm_vifb_baseline_v1.pt` (epoch 60) | `--weights base` |
+| EVAFusion zero-shot | same VIFB checkpoint | `--weights ema` |
+| EVAFusion fine-tuned | `lpifm_evafusion_ft_v1.pt` (end of epoch 3, 25,245 updates) | `--weights base` |
 
-1. Copy / download the EVAFusion preference pack; set `dataset.root` and
-   `dataset.labels_json` in a FT YAML (start from `configs/lpifm_vifb_baseline_v1.yaml`).
-2. Set `training.learning_rate: 1.0e-5`, `training.epochs: 3`.
-3. Initialize from the VIFB baseline with `--init_from` (loads **model weights
-   only**, starts at epoch 1; does not restore optimizer / scheduler / EMA /
-   SWA / epoch). Do **not** copy the baseline file to
-   `{out_dir}/latest_checkpoint.pt` — that path is for true resume, and the
-   released baseline has `epoch=60`, so a 3-epoch FT run would skip training.
-4. For paper numbers, use the **best checkpoint at epoch 3**
-   (`lpifm_evafusion_ft_v1.pt`).
+After reconstructing the EVAFusion images, use the test labels from the companion pack. Run these commands from the repository root (adjust the dataset and split paths to your installation):
 
 ```bash
-python train.py \
-  --config path/to/evafusion_pref_ft.yaml \
-  --out_dir runs/evafusion_pref_ft \
-  --init_from checkpoints/lpifm_vifb_baseline_v1.pt
+python predict.py --config configs/release_inference.yaml \
+  --dataset_root Dataset/EVAFusion_LPIFM --labels_json preference_splits/labels_test.json \
+  --ckpt checkpoints/lpifm_vifb_baseline_v1.pt --weights ema
+
+python predict.py --config configs/release_inference.yaml \
+  --dataset_root Dataset/EVAFusion_LPIFM --labels_json preference_splits/labels_test.json \
+  --ckpt checkpoints/lpifm_evafusion_ft_v1.pt --weights base
 ```
 
-If `{out_dir}/latest_checkpoint.pt` already exists, resume takes precedence and
-`--init_from` is ignored.
+To initialize a fresh transfer run from the same VIFB EMA weights, use a new output directory and the EVAFusion training configuration:
+
+```bash
+python train.py --config path/to/evafusion_pref_ft.yaml \
+  --out_dir runs/evafusion_pref_ft --init_from checkpoints/lpifm_vifb_baseline_v1.pt --init_weights ema
+```
+
+The reported endpoint is the live base model after epoch 3. The archived training schedule used batch size 4, seed 42, a learning rate of 1e-5, a backbone learning-rate factor of 0.5 and one frozen-backbone epoch. Keep the original scheduler horizon when reproducing the first three epochs. Starting in an existing output directory with a latest checkpoint resumes its full state.
 
 ---
 
@@ -302,7 +301,7 @@ Core modules:
 | File | Role |
 | --- | --- |
 | `checkpoints/lpifm_vifb_baseline_v1.pt` | Main VIFB-trained checkpoint |
-| `checkpoints/lpifm_evafusion_ft_v1.pt` | Optional EVAFusion fine-tuned checkpoint (best at epoch 3) |
+| `checkpoints/lpifm_evafusion_ft_v1.pt` | Optional EVAFusion fine-tuned checkpoint (fixed epoch-3 endpoint) |
 
 Checkpoints are downloaded separately and are not committed to GitHub.
 
@@ -312,15 +311,12 @@ checkpoint. Rough contents:
 
 | Contents | Approx. size |
 | --- | --- |
-| `swa_state_dict` (used by default for inference) | about 0.4 GB |
-| `ema_state_dict` | about 0.4 GB |
-| `model_state_dict` | about 0.4 GB |
+| `swa_state_dict` (optional SWA weights) | about 0.4 GB |
+| `ema_state_dict` (EVAFusion starting model) | about 0.4 GB |
+| `model_state_dict` (base weights) | about 0.4 GB |
 | `optimizer_state_dict` | about 0.8 GB |
 
-If you only want to **run LPIFM** (not resume training or reproduce the full
-training dump), keep `swa_state_dict` plus `config` and discard the rest;
-about 0.4 GB is enough. Official inference already prefers SWA automatically,
-so paper results do not require any extraction.
+Prediction and ranking default to base. Legacy `model_variant: auto` also selects base. The CLI flag overrides the YAML setting. A missing requested field raises an error. For compact inference checkpoints, retain the original field name for the desired weights and the model configuration.
 
 ## Citation
 

@@ -60,7 +60,7 @@ dataset:
   val_ratio: 0.2
 inference:
   calibration_temperature_Tcal: 1.0
-  model_variant: auto
+  model_variant: base  # VIFB epoch-60 inference
   tie_threshold_t: 0.3
 model:
   backbone:
