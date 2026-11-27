@@ -397,7 +397,7 @@ def parse_args() -> argparse.Namespace:
         help=(
             "Load model weights only from a checkpoint and start training from epoch 1. "
             "Does not restore optimizer/scheduler/EMA/SWA/epoch. "
-            "Ignored when {out_dir}/latest_checkpoint.pt exists (resume takes precedence)."
+            "Use a fresh output directory when explicitly selecting --init_weights."
         ),
     )
     p.add_argument("--init_weights", choices=WEIGHT_VARIANTS,
