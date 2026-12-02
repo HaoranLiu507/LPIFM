@@ -1,9 +1,12 @@
 import argparse
 import copy
+import hashlib
 import json
 import os
 import random
 import time
+import zipfile
+from pathlib import Path
 from typing import Tuple, Dict, Any, List, Iterator, Optional
 
 import numpy as np
@@ -402,6 +405,8 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--init_weights", choices=WEIGHT_VARIANTS,
                    help="Weights to read with --init_from (default: base; EVAFusion transfer: ema).")
+    p.add_argument("--stop_after_epoch", type=int,
+                   help="Stop after saving this epoch; keep the scheduler's configured training horizon.")
     args = p.parse_args()
     if args.init_weights and not args.init_from:
         p.error("--init_weights requires --init_from")
@@ -481,11 +486,115 @@ def evaluate(
     return avg_loss, acc, per_class_acc
 
 
+def build_training_dataset(dataset_config):
+    root = dataset_config["root"]
+    labels = dataset_config["labels_json"]
+    size = dataset_config["image_size"]
+    augment = dataset_config.get("augment") or {}
+    if augment and augment.get("enabled", True):
+        return FusionPairDataset(root, labels, joint_transform=build_joint_transform(size, aug_cfg=augment))
+    return FusionPairDataset(root, labels, transform=build_default_transform(size))
+
+
+def scene_split_indices(filenames, labels, val_filenames, *, split_mode, val_ratio, seed):
+    """Return train/val indices in their respective files for explicit validation."""
+    if split_mode == "all_scenes":
+        if val_filenames is not None or val_ratio != 0:
+            raise ValueError("All-scenes training requires no validation labels or holdout ratio")
+        return np.arange(len(labels)), np.empty(0, dtype=int)
+    if val_filenames is not None:
+        if not labels or not val_filenames or val_ratio != 0:
+            raise ValueError("Explicit validation requires nonempty label files and val_ratio=0")
+        train_scenes = {Path(name).stem for name in filenames}
+        val_scenes = {Path(name).stem for name in val_filenames}
+        overlap = train_scenes & val_scenes
+        if overlap:
+            raise ValueError(f"Train/validation scene overlap: {sorted(overlap)}")
+        return np.arange(len(labels)), np.arange(len(val_filenames))
+    split = GroupShuffleSplit(n_splits=1, test_size=val_ratio, random_state=seed)
+    return next(split.split(labels, labels, groups=filenames))
+
+
+def validate_full_inputs(config, init_from):
+    """Bind a fixed 60-epoch run to the full labels and historical VIFB pixels."""
+    ds = config["dataset"]
+    training = config["training"]
+    if (float(ds["val_ratio"]) != 0 or init_from or training["epochs"] != 60
+            or training["scheduler"]["type"] != "cosine_warmup"
+            or training.get("early_stopping", {}).get("enabled", False)):
+        raise ValueError("Full VIFB uses 60 epochs, pretrained-backbone initialization, "
+                         "cosine warmup and no held-out validation/early stopping")
+    labels_text = Path(ds["labels_json"]).read_text(encoding="utf-8").rstrip("\n")
+    if hashlib.sha256(labels_text.encode("utf-8")).hexdigest() != ds["labels_text_sha256"]:
+        raise ValueError("Full VIFB training labels differ from the prepared configuration")
+    root = Path(ds["root"])
+    manifest = root / "verification" / "files.json"
+    if not manifest.exists():
+        from scripts.prepare_vifb_reference import verify_reference_pixels
+        verify_reference_pixels(root)
+        return
+    raw = manifest.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != config["input_pixels"]["manifest_sha256"]:
+        raise ValueError("Historical VIFB manifest differs from the R1 pixel binding")
+    images = [entry for entry in json.loads(raw)["files"] if entry["kind"] == "image"]
+    if len({entry["relative"] for entry in images}) != 567 or len(images) != 567:
+        raise ValueError("Expected exactly 567 historical VIFB image entries")
+    for image in images:
+        path = root / image["relative"]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != image["cache_sha256"]:
+            raise ValueError(f"Historical VIFB image differs: {path}")
+
+
+def _atomic_save(state, path):
+    pending = path.with_suffix(".pt.pending")
+    try:
+        torch.save(state, pending)
+        os.replace(pending, path)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
+def _best_path(directory, strategy, epoch, accuracy):
+    if strategy == "single":
+        return directory / "best_checkpoint.pt"
+    return directory / f"best_epoch{epoch}_acc{accuracy:.4f}.pt"
+
+
+def restore_best_accuracy(state, directory, strategy):
+    previous = state.get("best_val_acc", 0.0)
+    accuracy = state.get("val_acc")
+    pattern = "best_checkpoint.pt" if strategy == "single" else "best_epoch*_acc*.pt"
+    best_on_disk = 0.0
+    for path in directory.glob(pattern):
+        saved = torch.load(path, map_location="meta", weights_only=False, mmap=zipfile.is_zipfile(path))
+        best_on_disk = max(best_on_disk, saved["val_acc"])
+    if accuracy is not None and accuracy >= previous and accuracy > best_on_disk:
+        _atomic_save(dict(state, best_val_acc=accuracy), _best_path(directory, strategy, state["epoch"], accuracy))
+        best_on_disk = accuracy
+    return max(previous, best_on_disk)
+
+
+def save_epoch_checkpoints(state, directory, strategy, log):
+    accuracy = state["val_acc"]
+    if accuracy is not None and accuracy > state["best_val_acc"]:
+        state["best_val_acc"] = accuracy
+        path = _best_path(directory, strategy, state["epoch"], accuracy)
+        _atomic_save(state, path)
+        log(f"💾 Saved best model: {path.name}")
+    _atomic_save(state, directory / "latest_checkpoint.pt")
+    return state["best_val_acc"]
+
+
 def main() -> None:
     args = parse_args()
 
     # Load configuration
     config = load_config(args.config)
+
+    planned_epochs = int(config['training']['epochs'])
+    stop_epoch = planned_epochs if args.stop_after_epoch is None else args.stop_after_epoch
+    if not 1 <= stop_epoch <= planned_epochs:
+        raise ValueError(f"--stop_after_epoch must be between 1 and {planned_epochs}")
 
     # Override config with command line arguments if provided
     if args.dataset_root:
@@ -505,6 +614,13 @@ def main() -> None:
         global_seed = int(global_seed)
         seed_everything(global_seed, deterministic=False)
 
+    split_mode = config['dataset'].get('split_mode', 'scene_holdout')
+    if split_mode not in ('scene_holdout', 'all_scenes'):
+        raise ValueError(f"Unknown scene split mode: {split_mode!r}")
+    full_run = split_mode == 'all_scenes'
+    if full_run:
+        validate_full_inputs(config, args.init_from)
+
     # Create timestamped output directory if requested
     out_dir = config['output']['directory']
     if args.timestamp or config['output']['use_timestamp']:
@@ -517,6 +633,12 @@ def main() -> None:
     # Check if resuming from checkpoint to determine log mode
     latest_ckpt_path = os.path.join(out_dir, "latest_checkpoint.pt")
     is_resuming = os.path.exists(latest_ckpt_path)
+    if is_resuming and args.init_weights is not None:
+        raise ValueError(
+            "Explicit --init_weights requires a fresh output directory. "
+            "Use a new --out_dir for transfer initialization, or omit --init_from "
+            "and --init_weights to resume the existing run."
+        )
 
     # Setup logging - append if resuming, write if starting fresh
     log_path = os.path.join(out_dir, "log.txt")
@@ -542,15 +664,6 @@ def main() -> None:
     else:
         log(f"   └── CUDA available: False")
 
-    # Build transforms: joint stochastic for training, deterministic for validation
-    aug_section = config.get('dataset', {}).get('augment', {})
-    augment_enabled = bool(aug_section.get('enabled', True)) if aug_section else False
-    if augment_enabled:
-        train_transform = build_joint_transform(config['dataset']['image_size'], aug_cfg=aug_section)
-    else:
-        train_transform = build_default_transform(config['dataset']['image_size'])
-    eval_transform = build_default_transform(config['dataset']['image_size'])
-
     # Base dataset for indexing/groups
 
     base_dataset = FusionPairDataset(
@@ -565,29 +678,31 @@ def main() -> None:
     filenames = [os.path.basename(s.ir_path) for s in base_dataset.samples]
     labels = [s.label for s in base_dataset.samples]
 
-    gss = GroupShuffleSplit(n_splits=1, test_size=val_ratio, random_state=split_seed)
-    train_idx, val_idx = next(gss.split(labels, labels, groups=filenames))
-
-    # Create separate dataset instances so train can use joint augmentations
-    train_dataset = FusionPairDataset(
+    # Train and validation each use their intended transforms. EVAFusion's
+    # explicit train/val manifests have their own independent row numbering.
+    val_labels = config['dataset'].get('val_labels_json')
+    if full_run and val_labels:
+        raise ValueError("All-scenes VIFB training does not use a separate validation file")
+    train_dataset = build_training_dataset(config['dataset'])
+    val_dataset = None if full_run else FusionPairDataset(
         dataset_root=config['dataset']['root'],
-        labels_json_path=config['dataset']['labels_json'],
-        joint_transform=train_transform,
+        labels_json_path=val_labels or config['dataset']['labels_json'],
+        transform=build_default_transform(config['dataset']['image_size']),
     )
-    val_dataset = FusionPairDataset(
-        dataset_root=config['dataset']['root'],
-        labels_json_path=config['dataset']['labels_json'],
-        transform=eval_transform,
+    val_filenames = [os.path.basename(s.ir_path) for s in val_dataset.samples] if val_labels else None
+    train_idx, val_idx = scene_split_indices(
+        filenames, labels, val_filenames, split_mode=split_mode, val_ratio=val_ratio, seed=split_seed,
     )
-    train_set = Subset(train_dataset, train_idx.tolist() if hasattr(train_idx, 'tolist') else list(train_idx))
-    val_set = Subset(val_dataset, val_idx.tolist() if hasattr(val_idx, 'tolist') else list(val_idx))
+    train_set = Subset(train_dataset, train_idx.tolist())
+    val_set = None if full_run else Subset(val_dataset, val_idx.tolist())
 
     train_size = len(train_idx)
     val_size = len(val_idx)
-    train_scenes = len(set(os.path.basename(base_dataset.samples[i].ir_path) for i in train_idx))
-    val_scenes = len(set(os.path.basename(base_dataset.samples[i].ir_path) for i in val_idx))
-    val_scene_names = sorted(set(os.path.splitext(os.path.basename(base_dataset.samples[i].ir_path))[0] for i in val_idx))
-    train_scene_names = sorted(set(os.path.splitext(os.path.basename(base_dataset.samples[i].ir_path))[0] for i in train_idx))
+    val_names = val_filenames if val_filenames is not None else filenames
+    train_scene_names = sorted({Path(filenames[i]).stem for i in train_idx})
+    val_scene_names = sorted({Path(val_names[i]).stem for i in val_idx})
+    train_scenes = len(train_scene_names)
+    val_scenes = len(val_scene_names)
 
     # Persist split information for reproducibility verification
     split_info = {
@@ -603,6 +718,9 @@ def main() -> None:
         "train_indices": train_idx.tolist() if hasattr(train_idx, 'tolist') else list(train_idx),
         "val_indices": val_idx.tolist() if hasattr(val_idx, 'tolist') else list(val_idx),
     }
+    if val_labels:
+        split_info["train_labels_json"] = config["dataset"]["labels_json"]
+        split_info["val_labels_json"] = val_labels
     split_info_path = os.path.join(out_dir, "split_info.json")
     if not is_resuming:
         with open(split_info_path, 'w', encoding='utf-8') as f:
@@ -611,7 +729,7 @@ def main() -> None:
     # DataLoader performance settings
     _num_workers = int(config['training']['num_workers'])
     _pin_memory = bool(config['training'].get('pin_memory', True))
-    _prefetch_factor = int(config['training'].get('prefetch_factor', 4))
+    _prefetch_factor = int(config['training'].get('prefetch_factor', 4)) if _num_workers else None
     _persistent_workers = bool(config['training'].get('persistent_workers', True)) and _num_workers > 0
     
     # Helper to create a fresh generator for reproducible data loading
@@ -634,7 +752,7 @@ def main() -> None:
         worker_init_fn=_worker_init_fn,
         generator=_make_generator(0),
     )
-    val_loader = DataLoader(
+    val_loader = None if full_run else DataLoader(
         val_set,
         batch_size=config['training']['batch_size'],
         shuffle=False,
@@ -921,6 +1039,11 @@ def main() -> None:
     # Precedence: {out_dir}/latest_checkpoint.pt resume wins over --init_from.
     # --init_from is used only for a fresh out_dir (no latest checkpoint).
     start_epoch = 1
+    completed_updates = 0
+    best_checkpoint_strategy = str(config['output'].get('best_checkpoint_strategy', 'multiple')).lower()
+    if best_checkpoint_strategy not in ('single', 'multiple'):
+        log(f"⚠️  WARNING: Invalid best_checkpoint_strategy '{best_checkpoint_strategy}', defaulting to 'multiple'")
+        best_checkpoint_strategy = 'multiple'
     if is_resuming:
         if getattr(args, "init_from", None):
             log(
@@ -929,8 +1052,18 @@ def main() -> None:
             )
         log(f"🔄 Found existing checkpoint: {latest_ckpt_path}")
         try:
-            # Load checkpoint with weights_only=True for security, but handle missing keys
-            checkpoint = torch.load(latest_ckpt_path, map_location=device, weights_only=False)
+            # Full training checkpoints include optimizer, scheduler and RNG state.
+            checkpoint = torch.load(latest_ckpt_path, map_location="cpu", weights_only=False)
+            if full_run:
+                if checkpoint.get("config") != config:
+                    raise ValueError("Resume checkpoint has a different full-run configuration")
+                completed_updates = int(checkpoint["completed_updates"])
+                if not (1 <= checkpoint["epoch"] <= config["training"]["epochs"] and completed_updates > 0):
+                    raise ValueError("Invalid full-run checkpoint progress")
+                if "optimizer_state_dict" not in checkpoint or "scheduler_state_dict" not in checkpoint:
+                    raise ValueError("Incomplete optimizer/scheduler state in full-run checkpoint")
+                if ema_enabled:
+                    ema.ema.load_state_dict(checkpoint["ema_state_dict"])
 
             # Load model state
             model.load_state_dict(checkpoint["model_state_dict"])
@@ -941,12 +1074,9 @@ def main() -> None:
             if "scheduler_state_dict" in checkpoint:
                 scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
             # Load EMA if available and enabled
-            if ema_enabled and "ema_state_dict" in checkpoint and checkpoint["ema_state_dict"] is not None:
-                try:
-                    ema.ema.load_state_dict(checkpoint["ema_state_dict"])
-                    log("🔄 Loaded EMA state")
-                except Exception as _:
-                    log("⚠️  Failed to load EMA state; continuing without EMA restore")
+            if not full_run and ema_enabled:
+                ema_state = checkpoint.get("ema_state_dict")
+                ema.ema.load_state_dict(model.state_dict() if ema_state is None else ema_state)
 
             # Restore training state
             start_epoch = checkpoint.get("epoch", 0) + 1
@@ -958,14 +1088,19 @@ def main() -> None:
                 checkpoint_config = checkpoint["config"]
                 config['output']['directory'] = out_dir
 
-            log(f"📊 Resuming from epoch {checkpoint.get('epoch', 0)} (best val acc: {best_val_acc:.4f})")
             log(f"🔄 Loaded model, optimizer, and scheduler states")
 
         except Exception as e:
+            if full_run:
+                raise RuntimeError(f"Could not resume full VIFB training from {latest_ckpt_path}") from e
             log(f"⚠️  Failed to load checkpoint: {str(e)}")
             log("🆕 Starting fresh training due to checkpoint loading error")
             start_epoch = 1
             best_val_acc = 0.0
+        else:
+            if not full_run:
+                best_val_acc = restore_best_accuracy(checkpoint, Path(out_dir), best_checkpoint_strategy)
+            log(f"📊 Resuming from epoch {checkpoint.get('epoch', 0)} (best val acc: {best_val_acc:.4f})")
     elif getattr(args, "init_from", None):
         init_path = args.init_from
         log(f"📥 Initializing model weights from --init_from: {init_path}")
@@ -1014,10 +1149,6 @@ def main() -> None:
     calibration_temperature_Tcal = float(inf_cfg.get('calibration_temperature_Tcal', 1.0))
 
     # Output configuration - checkpoint saving strategy
-    best_checkpoint_strategy = str(config['output'].get('best_checkpoint_strategy', 'multiple')).lower()
-    if best_checkpoint_strategy not in ('single', 'multiple'):
-        log(f"⚠️  WARNING: Invalid best_checkpoint_strategy '{best_checkpoint_strategy}', defaulting to 'multiple'")
-        best_checkpoint_strategy = 'multiple'
 
     # Sampler selection (unified): shuffle | weighted | curriculum
     sampler_cfg = config['training'].get('sampler', {})
@@ -1061,6 +1192,11 @@ def main() -> None:
         # Read method ranking and thresholds
         method_ranking = list(config.get('dataset', {}).get('method_ranking', []))
         method_to_rank = {m: i for i, m in enumerate(method_ranking)}
+        if full_run:
+            observed = {_extract_method_name(s.a_path) for s in base_dataset.samples}
+            if (len(base_dataset) != 13125 or train_scenes != 21 or len(method_ranking) != 25
+                    or len(observed) != 25 or set(method_to_rank) != observed):
+                raise ValueError("Full VIFB requires 21 scenes, 25 ranked methods and 13,125 training rows")
         bin_cfg = cur_cfg.get('binning', {})
         large_min = int(bin_cfg.get('large_min_rank_diff', 8))
         medium_min = int(bin_cfg.get('medium_min_rank_diff', 4))
@@ -1147,7 +1283,8 @@ def main() -> None:
     log(f"   ├── Validation ratio: {config['dataset']['val_ratio']}")
     log(f"   ├── Split seed: {split_seed}")
     log(f"   ├── Training seed: {global_seed if global_seed is not None else 'None (non-deterministic)'}")
-    if augment_enabled:
+    if train_dataset.joint_transform is not None:
+        aug_section = config['dataset']['augment']
         rrc_cfg = aug_section.get('random_resized_crop', {}) if aug_section else {}
         affine_cfg = aug_section.get('affine', {}) if aug_section else {}
         blur_cfg = aug_section.get('blur', {}) if aug_section else {}
@@ -1257,7 +1394,10 @@ def main() -> None:
     log(f"💾 Output Configuration:")
     log(f"   ├── Directory: {os.path.abspath(out_dir)}")
     log(f"   ├── Use timestamp: {config['output']['use_timestamp']}")
-    log(f"   └── Best checkpoint strategy: {best_checkpoint_strategy}")
+    if full_run:
+        log("   └── Fixed terminal checkpoint (epoch 60)")
+    else:
+        log(f"   └── Best checkpoint strategy: {best_checkpoint_strategy}")
 
     log(f"📈 Model Statistics:")
     log(f"   ├── Total Parameters: {total_params}")
@@ -1314,11 +1454,36 @@ def main() -> None:
         except Exception:
             pass
 
-    epoch_pbar = tqdm(range(start_epoch, config['training']['epochs'] + 1), desc="Epochs", position=0)
+    if start_epoch - 1 > stop_epoch:
+        raise ValueError(f"Existing checkpoint is past requested endpoint {stop_epoch}; choose a fresh run directory")
+    epoch_pbar = tqdm(range(start_epoch, stop_epoch + 1), desc="Epochs", position=0)
 
     # SWA setup
-    swa_model = AveragedModel(model) if swa_enabled else None
+    swa_model = None
     swa_scheduler = None
+    if freeze_epochs and start_epoch > freeze_epochs:
+        for param in encoder_params:
+            param.requires_grad = True
+    if is_resuming and start_epoch > 1 and swa_enabled:
+        previous_epoch = start_epoch - 1
+        if full_run and previous_epoch >= swa_start and not checkpoint.get("swa_state_dict"):
+            raise ValueError("Missing SWA weights for the resumed full run")
+        if checkpoint.get("swa_state_dict") is not None:
+            # Older holdout checkpoints stored SWA weights without the sample count.
+            old_swa = checkpoint.get("config", {}).get("training", {}).get("swa", {})
+            first_epoch = int(old_swa.get("start_epoch", swa_start))
+            count = int(checkpoint.get("swa_n_averaged", max(0, previous_epoch - first_epoch + 1)))
+            if count:
+                swa_model = AveragedModel(model)
+                swa_model.module.load_state_dict(checkpoint["swa_state_dict"])
+                swa_model.n_averaged.fill_(count)
+    if full_run and is_resuming:
+        random.setstate(checkpoint["python_rng"])
+        np.random.set_state(checkpoint["numpy_rng"])
+        torch.set_rng_state(checkpoint["torch_rng"])
+        if torch.cuda.is_available():
+            torch.cuda.set_rng_state_all(checkpoint["cuda_rng"])
+        del checkpoint
     for epoch in epoch_pbar:
         # If curriculum sampler is selected, rebuild the train loader for this epoch according to schedule
         if sampler_type == 'curriculum' and buckets_subset is not None and _mix_for_epoch is not None:
@@ -1350,6 +1515,7 @@ def main() -> None:
         train_per_total = [0, 0, 0]
         train_per_correct = [0, 0, 0]
 
+        updates_before_epoch = completed_updates
         # Training loop with progress bar
         train_pbar = tqdm(train_loader, desc=f"Train Epoch {epoch}", leave=False, position=1)
         for batch in train_pbar:
@@ -1379,6 +1545,7 @@ def main() -> None:
             if clip_norm and clip_norm > 0.0:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=clip_norm)
             optimizer.step()
+            completed_updates += 1
             if ema_enabled:
                 ema.update(model)
             if scheduler_is_step:
@@ -1418,34 +1585,39 @@ def main() -> None:
         train_acc_tie = train_per_correct[2] / max(1, train_per_total[2]) if train_per_total[2] > 0 else 0.0
 
         # Validation (use EMA weights if enabled)
-        model_for_eval = ema.ema if ema_enabled else model
-        val_loss, val_acc, (acc_a, acc_b, acc_tie) = evaluate(
-            model_for_eval,
-            val_loader,
-            device,
-            margin_m=margin_m,
-            tie_band_tau=tie_band_tau,
-            pref_temperature_T=pref_temperature_T,
-            margin_weight=margin_weight,
-            tie_weight=tie_weight,
-            class_weights=class_weights,
-            tie_threshold_t=tie_threshold_t,
-            calibration_temperature_Tcal=calibration_temperature_Tcal,
-        )
+        val_loss = val_acc = acc_a = acc_b = acc_tie = None
+        if val_loader is not None:
+            model_for_eval = ema.ema if ema_enabled else model
+            val_loss, val_acc, (acc_a, acc_b, acc_tie) = evaluate(
+                model_for_eval,
+                val_loader,
+                device,
+                margin_m=margin_m,
+                tie_band_tau=tie_band_tau,
+                pref_temperature_T=pref_temperature_T,
+                margin_weight=margin_weight,
+                tie_weight=tie_weight,
+                class_weights=class_weights,
+                tie_threshold_t=tie_threshold_t,
+                calibration_temperature_Tcal=calibration_temperature_Tcal,
+            )
 
         # Calculate elapsed time and ETA
         elapsed = time.time() - start_time
         epochs_done = epoch
-        epochs_left = config['training']['epochs'] - epoch
+        epochs_left = stop_epoch - epoch
         time_per_epoch = elapsed / epochs_done
         eta = time_per_epoch * epochs_left
 
         # Log epoch results
         log(f"\n📈 Epoch {epoch:2d}/{config['training']['epochs']} | "
-            f"Train Loss: {train_loss:.4f} | Train Acc: {train_acc:.4f} | "
-            f"Val Loss: {val_loss:.4f} | Val Acc: {val_acc:.4f}")
+            f"Train Loss: {train_loss:.4f} | Train Acc: {train_acc:.4f}")
+        if full_run:
+            log(f"   ├── Updates: {completed_updates - updates_before_epoch} this epoch, {completed_updates} total")
+        else:
+            log(f"   ├── Val Loss: {val_loss:.4f} | Val Acc: {val_acc:.4f}")
+            log(f"   ├── Val   - A better: {acc_a:.4f} | B better: {acc_b:.4f} | Tie: {acc_tie:.4f}")
         log(f"   ├── Train - A better: {train_acc_a:.4f} | B better: {train_acc_b:.4f} | Tie: {train_acc_tie:.4f}")
-        log(f"   ├── Val   - A better: {acc_a:.4f} | B better: {acc_b:.4f} | Tie: {acc_tie:.4f}")
         # Derive LR info from optimizer param groups by group_name
         enc_lrs = [pg['lr'] for pg in optimizer.param_groups if str(pg.get('group_name', '')).startswith('enc_')]
         head_lrs = [pg['lr'] for pg in optimizer.param_groups if str(pg.get('group_name', '')).startswith('head_')]
@@ -1471,11 +1643,10 @@ def main() -> None:
         epochs_list.append(epoch)
         train_losses.append(train_loss)
         train_accs.append(train_acc)
-        val_losses.append(val_loss)
-        val_accs.append(val_acc)
-
-        # Update and save training curves plot
-        plot_training_curves(epochs_list, train_losses, val_losses, train_accs, val_accs, plot_path)
+        if not full_run:
+            val_losses.append(val_loss)
+            val_accs.append(val_acc)
+            plot_training_curves(epochs_list, train_losses, val_losses, train_accs, val_accs, plot_path)
 
         # Log to CSV format (no console output)
         # CSV uses a single LR value; prefer head LR if available, otherwise max encoder LR
@@ -1485,14 +1656,15 @@ def main() -> None:
             lr_csv = max(enc_lrs)
         else:
             lr_csv = optimizer.param_groups[0]['lr']
-        log(f"{epoch},{train_loss:.6f},{train_acc:.6f},{val_loss:.6f},{val_acc:.6f},{acc_a:.6f},{acc_b:.6f},{acc_tie:.6f},{lr_csv:.8f},{elapsed/60:.2f},{eta/60:.2f}",
+        validation_csv = ",".join("" if value is None else f"{value:.6f}" for value in
+                                  (val_loss, val_acc, acc_a, acc_b, acc_tie))
+        log(f"{epoch},{train_loss:.6f},{train_acc:.6f},{validation_csv},{lr_csv:.8f},{elapsed/60:.2f},{eta/60:.2f}",
             print_to_console=False)
 
-        # Update epoch progress bar
-        epoch_pbar.set_postfix({
-            "val_acc": f"{val_acc:.4f}",
-            "best": f"{best_val_acc:.4f}"
-        })
+        if full_run:
+            epoch_pbar.set_postfix({"train_acc": f"{train_acc:.4f}", "updates": completed_updates})
+        else:
+            epoch_pbar.set_postfix({"val_acc": f"{val_acc:.4f}", "best": f"{best_val_acc:.4f}"})
 
         # Unfreeze encoder after freeze_epochs without resetting optimizer/scheduler
         if freeze_epochs > 0 and epoch == freeze_epochs:
@@ -1538,6 +1710,8 @@ def main() -> None:
 
         # SWA updates
         if swa_enabled and epoch >= swa_start:
+            if swa_model is None:
+                swa_model = AveragedModel(model)
             swa_model.update_parameters(model)
             if swa_scheduler is None and scheduler_is_step:
                 # Switch to SWA LR scheduler once at start
@@ -1546,60 +1720,54 @@ def main() -> None:
                 swa_scheduler.step()
 
         # Save latest checkpoint
-        latest_ckpt_path = os.path.join(out_dir, "latest_checkpoint.pt")
-        torch.save({
+        weight_states = {"model_state_dict": model.state_dict()}
+        if ema is not None:
+            weight_states["ema_state_dict"] = ema.ema.state_dict()
+        if swa_model is not None:
+            weight_states["swa_state_dict"] = swa_model.module.state_dict()
+            weight_states["swa_n_averaged"] = int(swa_model.n_averaged.item())
+        full_state = {}
+        if full_run:
+            # Keep the private resume checkpoint readable by the weights-only release exporter.
+            rng_name, rng_keys, rng_position, has_gauss, cached_gaussian = np.random.get_state()
+            full_state = {
+                "completed_updates": completed_updates,
+                "python_rng": random.getstate(),
+                "numpy_rng": (rng_name, rng_keys.tolist(), rng_position, has_gauss, cached_gaussian),
+                "torch_rng": torch.get_rng_state(),
+                "cuda_rng": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else [],
+            }
+        state = {
+            **full_state,
             "epoch": epoch,
-            "model_state_dict": model.state_dict(),
+            **weight_states,
             "optimizer_state_dict": optimizer.state_dict(),
             "scheduler_state_dict": scheduler.state_dict(),
-            "ema_state_dict": (ema.ema.state_dict() if ema_enabled else None),
-            "swa_state_dict": (swa_model.module.state_dict() if swa_enabled else None) if hasattr(swa_model, 'module') else (swa_model.state_dict() if swa_enabled else None),
             "val_acc": val_acc,
             "best_val_acc": best_val_acc,
             "config": config
-        }, latest_ckpt_path)
-
-        # Save best checkpoint if improved
-        if val_acc > best_val_acc:
-            best_val_acc = val_acc
-            
-            if best_checkpoint_strategy == 'single':
-                # Single best checkpoint: overwrite the same file
-                best_ckpt_path = os.path.join(out_dir, "best_checkpoint.pt")
-            else:
-                # Multiple best checkpoints: save with epoch and accuracy in filename
-                best_ckpt_path = os.path.join(out_dir, f"best_epoch{epoch}_acc{val_acc:.4f}.pt")
-            
-            torch.save({
-                "epoch": epoch,
-                "model_state_dict": model.state_dict(),
-                "optimizer_state_dict": optimizer.state_dict(),
-                "scheduler_state_dict": scheduler.state_dict(),
-                "ema_state_dict": (ema.ema.state_dict() if ema_enabled else None),
-                "swa_state_dict": (swa_model.module.state_dict() if swa_enabled else None) if hasattr(swa_model, 'module') else (swa_model.state_dict() if swa_enabled else None),
-                "val_acc": val_acc,
-                "best_val_acc": best_val_acc,
-                "config": config
-            }, best_ckpt_path)
-            log(f"💾 Saved best model: {os.path.basename(best_ckpt_path)}")
+        }
+        best_val_acc = save_epoch_checkpoints(state, Path(out_dir), best_checkpoint_strategy, log)
+        del state
 
     # Final summary
     total_time = time.time() - start_time
     log("\n" + "="*70)
     log("🎉 Training completed!")
     log(f"⏱️  Total time: {total_time/60:.1f}m")
-    log(f"🏆 Best validation accuracy: {best_val_acc:.4f}")
-    if best_checkpoint_strategy == 'single':
-        log(f"🏆 Best checkpoint: best_checkpoint.pt")
-    else:
-        log(f"🏆 Best checkpoint: best_epoch*_acc{best_val_acc:.4f}.pt")
+    if not full_run:
+        log(f"🏆 Best validation accuracy: {best_val_acc:.4f}")
+        if best_checkpoint_strategy == 'single':
+            log(f"🏆 Best checkpoint: best_checkpoint.pt")
+        else:
+            log(f"🏆 Best checkpoint: best_epoch*_acc{best_val_acc:.4f}.pt")
     log(f"💾 Latest checkpoint: latest_checkpoint.pt")
     log(f"📝 Training log: log.txt")
     log(f"⚙️  Config file: {args.config}")
     log("="*70)
 
     # If SWA used, update BN stats and evaluate final SWA model
-    if swa_enabled:
+    if swa_model is not None and val_loader is not None and stop_epoch == planned_epochs:
         log("🔁 Updating BatchNorm statistics for SWA model...")
         # Use our custom BN updater that handles dict batches
         model_for_bn = swa_model if hasattr(swa_model, 'module') else swa_model

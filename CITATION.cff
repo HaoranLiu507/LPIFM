@@ -23,9 +23,7 @@ identifiers:
     description: "arXiv identifier"
   - type: doi
     value: "10.5281/zenodo.21823281"
-    description: "Zenodo companion archive (weights, labels, configs)"
-version: "0.1.0"
-date-released: "2026-08-06"
+    description: "Historic v1 Zenodo companion archive"
 abstract: >-
   LPIFM is a learned pairwise perceptual measure for infrared–visible image
   fusion. It produces ternary A/B/Tie decisions and supports ternary
@@ -46,7 +44,7 @@ preferred-citation:
       given-names: "Peng"
     - family-names: "Zan"
       given-names: "Guibin"
-  title: "Ranking Image Fusion the Way Humans Do: A Learned Pairwise Preference Measure for Infrared-Visible Fusion Assessment"
+  title: "Ranking Infrared–Visible Fusion the Way Humans Do: A Learned Pairwise Preference Measure"
   year: 2026
   month: 8
   doi: "10.48550/arXiv.2608.01301"

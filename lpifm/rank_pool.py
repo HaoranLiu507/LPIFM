@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import shutil
 from itertools import combinations
 from pathlib import Path
@@ -23,15 +24,10 @@ from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 import yaml
 
 from lpifm.checkpoint import WEIGHT_VARIANTS
-from lpifm.inference import (
-    DEFAULT_T,
-    DEFAULT_TCAL,
-    forward_pairs,
-    load_frozen_model,
-)
+from lpifm.insertion import IMAGE_EXTS, REFERENCE_DIGEST, insert_rank, insertion_pairs, load_reference
 from lpifm.ranking import t_bt_vector
+from lpifm.release_assets import resolve_insertion_checkpoint, resolve_model_checkpoint
 
-IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 RESERVED_DIRS = {"IR", "VI", "ir", "vi"}
 
 DECISION_NAME = {0: "A_better", 1: "B_better", 2: "Tie"}
@@ -63,13 +59,14 @@ def _list_image_names(folder: Path) -> Set[str]:
     }
 
 
-def discover_method_dirs(dataset_root: Path) -> List[str]:
+def discover_method_dirs(dataset_root: Path, ir_dirname: str = "IR", vi_dirname: str = "VI") -> List[str]:
     """Return method folder names under dataset_root (excludes IR/VI)."""
+    sources = {(dataset_root / name).resolve() for name in (ir_dirname, vi_dirname)}
     names: List[str] = []
     for p in sorted(dataset_root.iterdir(), key=lambda x: x.name.lower()):
         if not p.is_dir():
             continue
-        if p.name in RESERVED_DIRS:
+        if p.name in RESERVED_DIRS or p.resolve() in sources:
             continue
         if _list_image_names(p):
             names.append(p.name)
@@ -94,23 +91,17 @@ def resolve_extra_method_dirs(
         if not candidate.is_absolute():
             under_root = dataset_root / candidate
             if under_root.is_dir():
-                resolved.append(under_root.name)
-                continue
-            cwd_path = Path.cwd() / candidate
-            if cwd_path.is_dir():
-                candidate = cwd_path
-            else:
+                candidate = under_root
+            elif not candidate.is_dir():
                 raise FileNotFoundError(
                     f"extra method dir not found under dataset_root or cwd: {raw}"
                 )
         if not candidate.is_dir():
             raise FileNotFoundError(f"extra method dir not found: {raw}")
         dest = dataset_root / candidate.name
-        if dest.resolve() == candidate.resolve():
-            resolved.append(dest.name)
-            continue
-        if dest.exists():
-            # Already present; reuse without overwriting.
+        if dest.exists() or dest.is_symlink():
+            if not dest.is_dir() or not dest.samefile(candidate):
+                raise ValueError(f"Method name '{dest.name}' is already in use at {dest}. Choose a unique folder name for {candidate}.")
             resolved.append(dest.name)
             continue
         try:
@@ -223,6 +214,8 @@ def write_ranked_table(
     ]
     for method, strength, rank in rows:
         lines.append(f"| {rank} | {method} | {strength:.6f} |")
+    if len(set(strengths.values())) < len(strengths):
+        lines.extend(["", "Methods with identical fitted strengths are listed alphabetically."])
     out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return rows
 
@@ -241,11 +234,12 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         required=True,
         help="Dataset root with IR/, VI/, and method folders (VIFB layout).",
     )
+    selection = p.add_mutually_exclusive_group()
+    selection.add_argument("--ckpt", help="Path to a local LPIFM checkpoint (.pt).")
+    selection.add_argument("--model", choices=("paper", "full"), help="Select a released VIFB model.")
     p.add_argument(
-        "--ckpt",
-        type=str,
-        required=True,
-        help="Path to LPIFM checkpoint (.pt), e.g. checkpoints/lpifm_vifb_baseline_v1.pt",
+        "--insert_vifb", metavar="NEW_METHOD_DIR",
+        help="Insert one new method into the official 25-method, 21-scene human reference pool.",
     )
     p.add_argument(
         "--config",
@@ -295,6 +289,8 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
+    from lpifm.inference import DEFAULT_T, DEFAULT_TCAL, forward_pairs, load_frozen_model
+
     dataset_root = Path(args.dataset_root).resolve()
     if not dataset_root.is_dir():
         raise FileNotFoundError(f"dataset_root not found: {dataset_root}")
@@ -305,39 +301,58 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     t = float(inf_cfg.get("tie_threshold_t", DEFAULT_T))
     t_cal = float(inf_cfg.get("calibration_temperature_Tcal", DEFAULT_TCAL))
 
-    extra_names = resolve_extra_method_dirs(dataset_root, args.extra_method_dirs or [])
-    available = discover_method_dirs(dataset_root)
-    # Ensure extras appear even if discover missed empty dirs (should not happen)
-    for m in extra_names:
-        if m not in available:
-            available.append(m)
+    insertion = args.insert_vifb is not None
+    variant = args.weights or inf_cfg.get("model_variant", "base")
+    if insertion:
+        ckpt = resolve_insertion_checkpoint(model=args.model, ckpt=args.ckpt)
+        if args.only_new_vs_all or args.methods != "all" or args.extra_method_dirs:
+            raise ValueError("--insert_vifb specifies its own fixed reference pool and one new folder")
+        if (t, t_cal) != (DEFAULT_T, DEFAULT_TCAL) or variant not in ("base", "auto"):
+            raise ValueError("Official insertion requires t=0.30, T_cal=1.0 and base weights")
+        from scripts.prepare_vifb_reference import verify_benchmark_images
 
-    methods = parse_methods_arg(args.methods, available)
-    for m in extra_names:
-        if m not in methods:
-            methods.append(m)
-
-    if len(methods) < 2:
-        raise RuntimeError("Need at least two methods to rank.")
-
-    scenes = common_scenes(
-        dataset_root,
-        methods,
-        ir_dirname=args.ir_dirname,
-        vi_dirname=args.vi_dirname,
-    )
-
-    if args.only_new_vs_all:
-        if not extra_names:
-            raise ValueError("--only_new_vs_all requires --extra_method_dirs")
-        baseline = [m for m in methods if m not in set(extra_names)]
-        if not baseline:
-            raise ValueError("--only_new_vs_all needs baseline methods besides extras")
-        pairs = build_new_vs_all_pairs(baseline, extra_names, scenes)
-        mode = "only_new_vs_all"
+        human, baseline, scenes = load_reference()
+        candidate, pairs = insertion_pairs(
+            dataset_root, args.insert_vifb, baseline, scenes, args.ir_dirname, args.vi_dirname
+        )
+        reference_pixels = verify_benchmark_images(dataset_root, args.ir_dirname, args.vi_dirname)
+        methods = [*baseline, candidate]
+        extra_names = [candidate]
+        mode = "vifb_human_insertion"
     else:
-        pairs = build_dense_pairs(methods, scenes)
-        mode = "dense_pairwise"
+        ckpt = resolve_model_checkpoint(model=args.model, ckpt=args.ckpt, weights=variant)
+        extra_names = resolve_extra_method_dirs(dataset_root, args.extra_method_dirs or [])
+        available = discover_method_dirs(dataset_root, args.ir_dirname, args.vi_dirname)
+        for m in extra_names:
+            if m not in available:
+                raise ValueError(f"Expected a fusion method folder containing images: {m}")
+
+        methods = parse_methods_arg(args.methods, available)
+        for m in extra_names:
+            if m not in methods:
+                methods.append(m)
+
+        if len(methods) < 2:
+            raise RuntimeError("Need at least two methods to rank.")
+
+        scenes = common_scenes(
+            dataset_root,
+            methods,
+            ir_dirname=args.ir_dirname,
+            vi_dirname=args.vi_dirname,
+        )
+
+        if args.only_new_vs_all:
+            if not extra_names:
+                raise ValueError("--only_new_vs_all requires --extra_method_dirs")
+            baseline = [m for m in methods if m not in set(extra_names)]
+            if not baseline:
+                raise ValueError("--only_new_vs_all needs baseline methods besides extras")
+            pairs = build_new_vs_all_pairs(baseline, extra_names, scenes)
+            mode = "only_new_vs_all"
+        else:
+            pairs = build_dense_pairs(methods, scenes)
+            mode = "dense_pairwise"
 
     device = None
     if args.device:
@@ -346,13 +361,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         device = torch.device(args.device)
 
     bundle = load_frozen_model(
-        args.ckpt,
+        ckpt,
         yaml_backup=config_path if config_path.is_file() else None,
         device=device,
         t=t,
         t_cal=t_cal,
         seed=args.seed,
-        weights=args.weights or inf_cfg.get("model_variant", "base"),
+        weights=variant,
     )
 
     d_cals, decisions = forward_pairs(
@@ -369,6 +384,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    if len(pairs) != len(decisions) or len(pairs) != len(d_cals):
+        raise RuntimeError("Incomplete model outputs for the requested pairs")
+    if not all(math.isfinite(value) for value in d_cals):
+        raise ValueError("Non-finite LPIFM scores in predictions")
     pairwise_records = []
     for rec, d_cal, lab in zip(pairs, d_cals, decisions):
         pairwise_records.append(
@@ -381,6 +400,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "decision": DECISION_NAME.get(lab, str(lab)),
             }
         )
+
+    if insertion:
+        pairwise_records, strengths = insert_rank(human, pairwise_records, baseline, scenes, candidate)
+    else:
+        strengths = t_bt_vector(pairs, decisions, methods)
 
     pairwise_path = out_dir / "pairwise_decisions.json"
     with open(pairwise_path, "w", encoding="utf-8") as f:
@@ -399,7 +423,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             indent=2,
         )
 
-    strengths = t_bt_vector(pairs, decisions, methods)
     strengths_path = out_dir / "t_bt_strengths.json"
     with open(strengths_path, "w", encoding="utf-8") as f:
         json.dump(
@@ -421,7 +444,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     meta = {
         "dataset_root": str(dataset_root),
-        "ckpt": str(Path(args.ckpt).resolve()),
+        "ckpt": str(Path(ckpt).resolve()),
         "config": str(config_path),
         "variant": bundle.variant,
         "config_source": bundle.config_source,
@@ -430,7 +453,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "methods": methods,
         "extra_methods": extra_names,
         "n_scenes": len(scenes),
-        "n_pairs": len(pairs),
+        "n_pairs": len(pairwise_records),
         "outputs": {
             "pairwise_decisions": str(pairwise_path),
             "t_bt_strengths": str(strengths_path),
@@ -438,6 +461,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "ranked_table_md": str(out_dir / "ranked_table.md"),
         },
     }
+    if insertion:
+        meta.update(
+            reference_label_digest=REFERENCE_DIGEST,
+            reference_pixels=reference_pixels,
+            model_selection="full",
+            n_human=len(human), n_predicted=len(decisions), candidate=candidate,
+            candidate_rank=next(rank for m, _, rank in ranked_rows if m == candidate),
+        )
+        print(f"[rank_pool] {candidate} rank {meta['candidate_rank']}/{len(methods)}")
     if mode == "only_new_vs_all":
         meta["caveat"] = ONLY_NEW_CAVEAT
         (out_dir / "CAVEATS.md").write_text(ONLY_NEW_CAVEAT + "\n", encoding="utf-8")
@@ -445,7 +477,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     with open(out_dir / "run_meta.json", "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
 
-    print(f"[rank_pool] mode={mode} methods={len(methods)} scenes={len(scenes)} pairs={len(pairs)}")
+    print(f"[rank_pool] mode={mode} methods={len(methods)} scenes={len(scenes)} pairs={len(pairwise_records)}")
     print(f"[rank_pool] wrote {pairwise_path}")
     print(f"[rank_pool] wrote {strengths_path}")
     print(f"[rank_pool] ranked table: {out_dir / 'ranked_table.csv'}")

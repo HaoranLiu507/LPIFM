@@ -123,7 +123,7 @@ training:
     patience: 20
   ema:
     decay: 0.9995
-    enabled: true
+    enabled: false
   epochs: 60
   freeze_backbone_epochs: 10
   grad_clip_norm: 0.5
@@ -177,6 +177,6 @@ training:
     warmup_start_factor: 0.1
   swa:
     anneal_epochs: 10
-    enabled: true
+    enabled: false
     start_epoch: 50
   weight_decay: 0.0005

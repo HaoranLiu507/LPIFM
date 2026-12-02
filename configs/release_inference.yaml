@@ -1,8 +1,8 @@
 # LPIFM release inference config (paper decode freeze).
 # Used by: python -m lpifm.rank_pool --config configs/release_inference.yaml
 #
-# Checkpoint (not committed): checkpoints/lpifm_vifb_baseline_v1.pt
-# Download via: python scripts/download_assets.py
+# After the compact weights are published: python scripts/download_assets.py --model paper
+# For the compact VIFB EMA transfer file, explicitly request --weights ema.
 
 dataset:
   image_size: 384

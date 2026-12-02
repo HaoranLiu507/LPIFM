@@ -1,0 +1,139 @@
+# Epoch-3 transfer recipe with VIFB EMA initialization and base-only training output.
+# Paths below assume the companion is unzipped into companion/ at repo root.
+# The 10-epoch scheduler horizon governs updates during epochs 1-3.
+dataset:
+  augment:
+    affine:
+      degrees: 2.0
+      scale:
+      - 0.98
+      - 1.02
+      shear: 1.0
+      translate_frac: 0.01
+    blur:
+      prob: 0.0
+      sigma:
+      - 0.1
+      - 0.4
+    brightness_contrast:
+      brightness: 0.02
+      contrast: 0.02
+      prob: 0.1
+    enabled: true
+    gray_prob: 0.0
+    hflip_prob: 0.5
+    noise:
+      prob: 0.05
+      std:
+      - 0.0
+      - 0.003
+    random_resized_crop:
+      ratio:
+      - 0.95
+      - 1.05
+      scale:
+      - 0.85
+      - 1.0
+  image_size: 384
+  labels_json: companion/evafusion_finetune_dataset/preference_splits/labels_train.json
+  method_ranking: []
+  root: Dataset/EVAFusion_LPIFM
+  split_seed: 42
+  test_labels_json: companion/evafusion_finetune_dataset/preference_splits/labels_test.json
+  val_labels_json: companion/evafusion_finetune_dataset/preference_splits/labels_val.json
+  val_ratio: 0.0
+inference:
+  calibration_temperature_Tcal: 1.0
+  model_variant: base
+  tie_threshold_t: 0.3
+model:
+  backbone:
+    name: timm
+    params:
+      model_name: convnextv2_base.fcmae_ft_in22k_in1k_384
+    pretrained: false
+    require_pretrained: false
+  conv_project:
+    activation: relu
+    depthwise: false
+    dropout: 0.05
+    hidden_channels: 32
+    in_channels: 6
+    kernel_size: 3
+    num_layers: 3
+    out_channels: 3
+    padding: 1
+    stride: 1
+    use_bn: true
+  heads:
+    default:
+      activation: relu
+      dropout: 0.1
+      hidden_ratio: 1.0
+      num_layers: 3
+      use_bn: false
+  score_head:
+    activation: relu
+    dropout: 0.1
+    final_activation: false
+    hidden_ratio: 1.0
+    num_layers: 3
+    use_bn: false
+  triple_perception:
+    depth: 3
+    dropout: 0.3
+    embed_dim: 1024
+    mlp_ratio: 4.0
+    num_heads: 8
+    num_tokens: null
+  pretrained: false
+output:
+  best_checkpoint_strategy: single
+  directory: runs/evafusion_transfer
+  use_timestamp: false
+system:
+  seed: 42
+  use_system_proxy: false
+training:
+  auto_class_weights: false
+  backbone_lr_factor: 0.5
+  batch_size: 4
+  class_weights:
+  - 1.0
+  - 1.0
+  - 1.0
+  early_stopping:
+    enabled: false
+    min_delta: 0.001
+    monitor: val_acc
+    patience: 20
+  ema:
+    decay: 0.9995
+    enabled: false
+  epochs: 10
+  freeze_backbone_epochs: 1
+  grad_clip_norm: 0.5
+  label_smoothing: 0.1
+  learning_rate: 1.0e-05
+  llrd:
+    enabled: true
+    gamma: 0.75
+  num_workers: 4
+  pairwise:
+    margin_m: 1.0
+    margin_weight: 0.5
+    pref_temperature_T: 1.0
+    tie_band_tau: 0.3
+    tie_weight: 1.0
+  sampler:
+    type: shuffle
+  scheduler:
+    min_lr: 1.0e-07
+    type: cosine_warmup
+    warmup_epochs: 1
+    warmup_start_factor: 0.1
+  swa:
+    anneal_epochs: 10
+    enabled: false
+    start_epoch: 50
+  weight_decay: 0.0005

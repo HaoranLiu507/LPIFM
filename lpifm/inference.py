@@ -196,13 +196,16 @@ class PairImageDataset(Dataset):
         rec = self.pairs[index]
         a_rel = str(rec["a_path"]).replace("\\", "/")
         b_rel = str(rec["b_path"]).replace("\\", "/")
+        a_image = rec.get("a_image_path", a_rel)
+        b_image = rec.get("b_image_path", b_rel)
         if self.swap:
             a_rel, b_rel = b_rel, a_rel
+            a_image, b_image = b_image, a_image
         filename = Path(a_rel).name
-        ir = self.transform(self._open(f"{self.ir_dirname}/{filename}"))
-        vi = self.transform(self._open(f"{self.vi_dirname}/{filename}"))
-        a = self.transform(self._open(a_rel))
-        b = self.transform(self._open(b_rel))
+        ir = self.transform(self._open(rec.get("ir_image_path", f"{self.ir_dirname}/{filename}")))
+        vi = self.transform(self._open(rec.get("vi_image_path", f"{self.vi_dirname}/{filename}")))
+        a = self.transform(self._open(a_image))
+        b = self.transform(self._open(b_image))
         return {"ir": ir, "vi": vi, "a": a, "b": b, "index": index}
 
 

@@ -1,159 +1,118 @@
 #!/usr/bin/env python3
-"""Download LPIFM release assets (checkpoints / optional datasets).
-
-Individual checkpoints are hosted on Hugging Face (`FengShaner/LPIFM`).
-The Zenodo record (DOI 10.5281/zenodo.21823281) ships a single companion
-archive `LPIFM_Zenodo_v1.zip` (weights/, labels, configs, …).
-"""
-
+"""Download one release asset and verify its bytes before replacing the local file."""
 from __future__ import annotations
 
 import argparse
+import hashlib
+import os
+import re
 import sys
+import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 
-ZENODO_DOI = "10.5281/zenodo.21823281"
-ZENODO_RECORD_ID = "21823281"
-HF_REPO = "FengShaner/LPIFM"
-ZENODO_ZIP_URL = (
-    f"https://zenodo.org/records/{ZENODO_RECORD_ID}/files/LPIFM_Zenodo_v1.zip"
-)
-
-# Direct file URLs. Zenodo does not host loose .pt files — only the zip archive.
-ASSETS = {
-    "checkpoints/lpifm_vifb_baseline_v1.pt": {
-        "zenodo": None,
-        "hf": f"https://huggingface.co/{HF_REPO}/resolve/main/lpifm_vifb_baseline_v1.pt",
-        "description": "VIFB baseline LPIFM checkpoint (CC BY-NC-SA 4.0)",
-    },
-    # Optional FT weight (paper-reported: best@epoch3 = lpifm_evafusion_ft_v1.pt).
-    "checkpoints/lpifm_evafusion_ft_v1.pt": {
-        "zenodo": None,
-        "hf": f"https://huggingface.co/{HF_REPO}/resolve/main/lpifm_evafusion_ft_v1.pt",
-        "description": "EVAFusion preference FT v1 (paper best@epoch3; optional)",
-        "optional": True,
-    },
-    "release/LPIFM_Zenodo_v1.zip": {
-        "zenodo": ZENODO_ZIP_URL,
-        "hf": None,
-        "description": (
-            f"Full Zenodo companion archive ({ZENODO_DOI}; ~3.4 GB; "
-            "weights + LPIFM labels + configs)"
-        ),
-        "optional": True,
-    },
-}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lpifm.release_assets import ASSET_IDS, ROOT, V1_FILENAME, V1_HF_REVISION, V1_VIFB_SHA256, file_digest, read_manifest
 
 
-def _is_placeholder(url: str | None) -> bool:
-    if not url:
-        return True
-    return "TODO_" in url
-
-
-def download(url: str, dest: Path, *, force: bool = False) -> None:
-    dest.parent.mkdir(parents=True, exist_ok=True)
+def fetch(url: str, dest: Path, algorithm: str, digest: str, size, force: bool) -> None:
     if dest.is_file() and not force:
-        print(f"[skip] exists: {dest}")
-        return
-    print(f"[get]  {url}")
-    print(f"       -> {dest}")
-    urllib.request.urlretrieve(url, dest)  # noqa: S310 — user-configured release URLs
-    print(f"[ok]   {dest} ({dest.stat().st_size} bytes)")
+        if (size is None or dest.stat().st_size == size) and file_digest(dest, algorithm) == digest:
+            print(f"Verified existing {dest}")
+            return
+        raise FileExistsError(f"Existing {dest} differs; use --force to replace after verification")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = None
+    try:
+        h = hashlib.new(algorithm)
+        with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as out:
+            temp_path = Path(out.name)
+            request = urllib.request.Request(url, headers={"User-Agent": "LPIFM-release-downloader/2"})
+            with urllib.request.urlopen(request, timeout=90) as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    out.write(block)
+                    h.update(block)
+        if (size is not None and temp_path.stat().st_size != size) or h.hexdigest() != digest:
+            raise ValueError(f"Size or {algorithm} mismatch for {url}")
+        os.replace(temp_path, dest)
+        print(f"Verified and saved {dest}")
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
 
 
-def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Download LPIFM release assets")
-    p.add_argument(
-        "--source",
-        choices=("zenodo", "hf", "auto"),
-        default="auto",
-        help=(
-            "Preferred host (auto tries zenodo then hf). "
-            "Single checkpoints are on HF; use --include-optional for the Zenodo zip."
-        ),
-    )
-    p.add_argument(
-        "--include-optional",
-        action="store_true",
-        help="Also download optional FT checkpoints and/or the Zenodo zip archive",
-    )
-    p.add_argument("--force", action="store_true", help="Overwrite existing files")
-    p.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Print planned downloads without fetching",
-    )
+def sources(asset, source):
+    filename = asset["filename"]
+    location = asset["published"]
+    if not re.fullmatch(r"[0-9a-f]{64}", location["sha256"]) or location["size_bytes"] <= 0:
+        raise ValueError("Incomplete published checksum or size")
+    for host in asset["hosts"]:
+        if source not in ("auto", host):
+            continue
+        if host == "hf":
+            ref = location["hf_revision"]
+            if not re.fullmatch(r"[0-9a-f]{40}", ref):
+                raise ValueError("Expected an immutable HF commit")
+            yield f"https://huggingface.co/FengShaner/LPIFM/resolve/{ref}/{filename}"
+        elif host == "zenodo":
+            record = str(location["zenodo_record"])
+            if not record.isdigit():
+                raise ValueError("Expected a version-specific numeric Zenodo record")
+            yield f"https://zenodo.org/records/{record}/files/{filename}"
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--model", choices=ASSET_IDS, help="One weight file; default: paper")
+    mode.add_argument("--legacy-v1", "--include-optional", dest="legacy", action="store_true",
+                      help="Download archived v1. Zenodo: complete zip; HF: original VIFB checkpoint.")
+    p.add_argument("--source", choices=("auto", "hf", "zenodo"), default="auto")
+    p.add_argument("--output-dir", type=Path, help="Override download directory")
+    p.add_argument("--manifest", type=Path, help="Use a local release manifest, e.g. for a publication check")
+    p.add_argument("--force", action="store_true", help="Replace a different local file after verification")
+    p.add_argument("--dry-run", action="store_true", help="Print URLs for available files without fetching")
     args = p.parse_args(argv)
-
-    root = Path(__file__).resolve().parents[1]
-    pending: list[tuple[str, str, list[str]]] = []
-    attempted = 0
-
-    for rel, meta in ASSETS.items():
-        if meta.get("optional") and not args.include_optional:
-            continue
-        dest = root / rel
-        urls: list[str] = []
-        if args.source in ("auto", "zenodo") and meta.get("zenodo"):
-            urls.append(meta["zenodo"])
-        if args.source in ("auto", "hf") and meta.get("hf"):
-            urls.append(meta["hf"])
-        # Deduplicate while preserving order
-        seen: set[str] = set()
-        ordered: list[str] = []
-        for u in urls:
-            if u not in seen:
-                seen.add(u)
-                ordered.append(u)
-
-        usable = [u for u in ordered if not _is_placeholder(u)]
-        if not usable:
-            pending.append((rel, meta.get("description", ""), ordered))
-            continue
-
-        attempted += 1
+    if args.legacy:
+        if args.source == "hf":
+            name = V1_FILENAME
+            directory = ROOT / "checkpoints"
+            urls = [f"https://huggingface.co/FengShaner/LPIFM/resolve/{V1_HF_REVISION}/{name}"]
+            size = 2105942627
+            algorithm, digest = "sha256", V1_VIFB_SHA256
+        else:
+            name = "LPIFM_Zenodo_v1.zip"
+            directory = ROOT / "release"
+            urls = [f"https://zenodo.org/records/21823281/files/{name}"]
+            size = 3442086551
+            algorithm, digest = "md5", "3b6eb748cfebb9ca801c6b5ea120781d"
+    else:
+        key = args.model or "paper"
+        manifest = read_manifest(args.manifest) if args.manifest else read_manifest()
+        asset = manifest["assets"][key]
+        if args.source != "auto" and args.source not in asset["hosts"]:
+            p.exit(2, f"{key} is distributed via {', '.join(asset['hosts'])}.\n")
+        if asset["status"] != "published":
+            p.exit(2, f"{key}: {asset['status']}. No published compact file yet. "
+                      "For the original R1 endpoints use an explicitly verified source checkpoint.\n")
+        name, directory = asset["filename"], ROOT / "checkpoints"
+        urls = list(sources(asset, args.source))
+        algorithm, digest = "sha256", asset["published"]["sha256"]
+        size = asset["published"]["size_bytes"]
+    dest = (args.output_dir or directory) / name
+    for url in urls:
         if args.dry_run:
-            print(f"[dry] {rel} <- {usable[0]}")
+            print(f"{url} -> {dest} ({algorithm}: {digest})")
             continue
-
-        last_err: Exception | None = None
-        for url in usable:
-            try:
-                download(url, dest, force=args.force)
-                last_err = None
-                break
-            except Exception as exc:  # noqa: BLE001 — surface download errors clearly
-                last_err = exc
-                print(f"[warn] failed {url}: {exc}")
-        if last_err is not None:
-            print(f"[error] could not download {rel}", file=sys.stderr)
-            return 1
-
-    if pending and attempted == 0:
-        print()
-        print("No downloadable URLs for the selected --source.")
-        print(f"  Zenodo DOI / record : {ZENODO_DOI} / {ZENODO_RECORD_ID}")
-        print(f"  Zenodo zip          : {ZENODO_ZIP_URL}")
-        print(f"  Hugging Face repo   : {HF_REPO}")
-        print("Hints:")
-        print("  - Checkpoints: python scripts/download_assets.py --source hf")
-        print(
-            "  - Full archive: python scripts/download_assets.py "
-            "--source zenodo --include-optional"
-        )
-        for rel, desc, urls in pending:
-            print(f"  - {rel}")
-            print(f"      {desc}")
-            for u in urls:
-                print(f"      URL: {u}")
-        print()
-        print("VIFB images must be obtained from the original Zhang et al.")
-        print("source (not via this script). See Dataset/VIFB/README.md.")
-        return 2
-
-    return 0
+        try:
+            fetch(url, dest, algorithm, digest, size, args.force)
+            return 0
+        except FileExistsError as exc:
+            p.exit(1, f"{exc}\n")
+        except (OSError, ValueError, urllib.error.URLError) as exc:
+            print(f"Download failed for {url}: {exc}", file=sys.stderr)
+    return 0 if args.dry_run and urls else 1
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ from torch.utils.data import DataLoader
 from lpifm.checkpoint import WEIGHT_VARIANTS
 from lpifm.dataset import FusionPairDataset
 from lpifm.inference import load_frozen_model
+from lpifm.release_assets import MODELS, resolve_model_checkpoint
 from PIL import Image
 
 
@@ -38,7 +39,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--image_name", type=str, help="Filename for single prediction, e.g., carLight.jpg")
     p.add_argument("--a_dir", type=str, help="Dir under dataset root for a, e.g., U2Fusion")
     p.add_argument("--b_dir", type=str, help="Dir under dataset root for b, e.g., NSCT_SR")
-    p.add_argument("--ckpt", default="checkpoints/lpifm_vifb_baseline_v1.pt", help="Checkpoint .pt path")
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--model", choices=MODELS, help="VIFB model alias (default: paper)")
+    source.add_argument("--ckpt", help="Explicit local checkpoint path")
     p.add_argument("--weights", choices=WEIGHT_VARIANTS, help="Checkpoint weights; overrides inference.model_variant (default: base).")
     p.add_argument("--batch_size", type=int, help="Batch size for dataset evaluation (optional)")
     p.add_argument("--num_workers", type=int, help="Num workers for dataset evaluation (optional)")
@@ -56,11 +59,13 @@ def main() -> None:
     pairwise_cfg = config.get("training", {}).get("pairwise", {})
     tie_threshold_t = float(inf_cfg.get("tie_threshold_t", pairwise_cfg.get("tie_band_tau", 0.3)))
     calibration_temperature_Tcal = float(inf_cfg.get("calibration_temperature_Tcal", 1.0))
+    weights = args.weights or inf_cfg.get("model_variant", "base")
+    checkpoint = resolve_model_checkpoint(model=args.model, ckpt=args.ckpt, weights=weights)
     bundle = load_frozen_model(
-        args.ckpt,
+        checkpoint,
         yaml_backup=args.config,
         device=device,
-        weights=args.weights or inf_cfg.get("model_variant", "base"),
+        weights=weights,
         t=tie_threshold_t,
         t_cal=calibration_temperature_Tcal,
     )
@@ -141,6 +146,7 @@ def main() -> None:
                                 "a_path": sample.a_path,
                                 "b_path": sample.b_path,
                                 "predict_label": int(preds[i].item()),
+                                "d_cal": float(d_cal[i].item()),
                             })
                         sample_index += bs
             acc_ = corr / max(1, tot)
