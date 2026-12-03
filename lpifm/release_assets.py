@@ -60,7 +60,7 @@ def resolve_model_checkpoint(*, model=None, ckpt=None, default_model="paper", we
         raise FileNotFoundError(
             f"Missing local {name} weights at {path}. "
             f"See configs/release_assets.json (status: {item['status']}). "
-            f"After publication run: python scripts/download_assets.py --model {name}. "
+            f"Download the weights with:\n  python scripts/download_assets.py --model {name}\n"
             "For an existing training checkpoint use --ckpt PATH."
         )
     return path
