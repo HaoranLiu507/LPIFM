@@ -5,58 +5,64 @@
       "filename": "lpifm_vifb_paper_e60_base.pt",
       "epoch": 60,
       "variant": "base",
-      "status": "verified_local",
+      "status": "published",
       "hosts": [
         "hf",
         "zenodo"
       ],
-      "local": {
+      "published": {
         "source_sha256": "28c98f3fdb1da138c3bc7a0ea952b2707dd25a9ec1531fd6375064ed3349cd3a",
         "sha256": "b6317c2c36d8b9529243186fedf241ecf68437bc1f6f08467ca055c3a18e6282",
-        "size_bytes": 421169549
+        "size_bytes": 421169549,
+        "zenodo_record": "24748852",
+        "hf_revision": "859297ea5e05487b8333bcc563beeef4d07d2275"
       }
     },
     "full": {
       "filename": "lpifm_vifb_full_e60_base.pt",
       "epoch": 60,
       "variant": "base",
-      "status": "verified_local",
+      "status": "published",
       "hosts": [
         "hf",
         "zenodo"
       ],
-      "local": {
+      "published": {
         "source_sha256": "e6dfae3ab59ab1cbceefb69734f0c205c2224cbe496091c0443de794ebc14b86",
         "sha256": "584c938dd6efc7ab8a8da2fa7652fb9eb306aa058bfd90fead47a538586b455d",
-        "size_bytes": 421169549
+        "size_bytes": 421169549,
+        "zenodo_record": "24748852",
+        "hf_revision": "859297ea5e05487b8333bcc563beeef4d07d2275"
       }
     },
     "eva-init": {
       "filename": "lpifm_vifb_paper_e60_ema.pt",
       "epoch": 60,
       "variant": "ema",
-      "status": "verified_local",
+      "status": "published",
       "hosts": [
         "zenodo"
       ],
-      "local": {
+      "published": {
         "source_sha256": "28c98f3fdb1da138c3bc7a0ea952b2707dd25a9ec1531fd6375064ed3349cd3a",
         "sha256": "e43644746234ea87bc6444a083f1f7fe8e64feb7287de68f304299d42d96d62a",
-        "size_bytes": 421169549
+        "size_bytes": 421169549,
+        "zenodo_record": "24748852"
       }
     },
     "eva-ft": {
       "filename": "lpifm_evafusion_ft_e3_base.pt",
       "epoch": 3,
       "variant": "base",
-      "status": "verified_local",
+      "status": "published",
       "hosts": [
         "zenodo"
       ],
-      "local": {
+      "published": {
         "source_sha256": "2eae85ec927c105d543d3865465486ac6af0129a8cabaf6bc8a98f7c54649807",
         "sha256": "f685ac86d2f7c9600d0ffdf8cae82c56a4b49284004a8844556d36dfd402ecec",
-        "size_bytes": 421169549
+        "size_bytes": 421169549,
+        "zenodo_record": "24748852"
       }
     }
   }
